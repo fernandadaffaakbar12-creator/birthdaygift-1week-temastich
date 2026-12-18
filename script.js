@@ -146,7 +146,7 @@
             if (toastTimeout) clearTimeout(toastTimeout);
             toastTimeout = setTimeout(() => {
                 if (!isGameOver && gameToast) {
-                    gameToast.textContent = 'Mai kaer! ' + (TARGET_BOUQUETS - bouquetsCaught) + ' Buquê tan! 💐';
+                    gameToast.textContent = 'Ayo tangkap! ' + (TARGET_BOUQUETS - bouquetsCaught) + ' buket lagi! 💐';
                     gameToast.className = 'game-toast';
                 }
             }, 2500);
@@ -278,7 +278,7 @@
 
             playWinSound();
             triggerConfettiBurst();
-            showToast('🎉 Horeee! Buquê 5 konsege halibur hotu ona! 💐🎉', 'toast-win');
+            showToast('🎉 Horeee! 5 buket berhasil terkumpul semuanya! 💐🎉', 'toast-win');
 
             if (winOverlay) {
                 winOverlay.style.display = 'flex';
@@ -349,7 +349,7 @@
                                 bouquetSlots[bouquetsCaught - 1].classList.add('active');
                             }
 
-                            showToast('+1 Bouquet! (' + bouquetsCaught + '/' + TARGET_BOUQUETS + ') 💐', 'toast-catch');
+                            showToast('+1 Buket! (' + bouquetsCaught + '/' + TARGET_BOUQUETS + ') 💐', 'toast-catch');
 
                             // Remove caught item
                             item.el.remove();
@@ -381,7 +381,7 @@
                             if (progressFill) progressFill.style.width = '0%';
                             bouquetSlots.forEach(slot => slot.classList.remove('active'));
 
-                            showToast('💥 Monu ba BOM! Buquê fila fali ba 0! Kuidadu diak, eee~ 😭', 'toast-bomb');
+                            showToast('💥 Kena BOM! Buket kembali ke 0! Hati-hati yaa~ 😭', 'toast-bomb');
 
                             // Remove exploded bomb
                             item.el.remove();
@@ -511,7 +511,7 @@
         targetPlayerX = arenaWidth / 2;
         player.style.left = playerX + 'px';
 
-        showToast('Mai, kaer Stitch atu kaer buquê 5! 💐', '');
+        showToast('Ayo, gerakkan Stitch untuk menangkap 5 buket! 💐', '');
 
         // Start animation loop & item spawner
         if (animationFrameId) cancelAnimationFrame(animationFrameId);
@@ -536,7 +536,7 @@
         const pinPopupClose = document.getElementById('pin-popup-close');
 
         // DEFAULT PIN (18 Oktober = 1810)
-        const SECRET_PIN = "1810";
+        const SECRET_PIN = "2012";
 
         let pinAttempt = 0;
         let popupTimeout = null;
@@ -548,24 +548,24 @@
                 showCat: true,
                 catSrc: 'img/cat-warning.png',
                 emoji: '',
-                message: 'Masa Ita nia Loron Aniversariu Doben Haluha?',
-                buttonText: 'Ya ya Deskulpa 😭'
+                message: 'Masa Hari Anniversary Kita Sayang Lupa?',
+                buttonText: 'Iya iya Maaf 😭'
             },
             {
                 // Percobaan kedua: foto kucing marah
                 showCat: true,
                 catSrc: 'img/cat-angry.png',
                 emoji: '',
-                message: 'Seriu, haluha ona?!\nDiak, koko tenta fali!',
-                buttonText: 'Dala ida tan!🙏'
+                message: 'Seriusan udah lupa?!\nOke, coba lagi!',
+                buttonText: 'Sekali lagi! 🙏'
             },
             {
                 // Percobaan ketiga+: foto kucing thumbs up
                 showCat: true,
                 catSrc: 'img/cat-thumbsup.png',
                 emoji: '',
-                message: "Se karik sala nafatin,\nida-ne'e barak liu ona!",
-                buttonText: 'Perdua!😭'
+                message: 'Kalau masih salah terus,\nini keterlaluan banget sih!',
+                buttonText: 'Ampun! 😭'
             }
         ];
 
@@ -649,7 +649,7 @@
                         if (pinInput.value === SECRET_PIN || pinInput.value === "1605") {
                             // PIN BENAR
                             showPinPopup({
-                                message: 'Validd!\nKontinua Letss goo',
+                                message: 'Valid!\nLanjut, let\'s gooo!',
                                 buttonText: 'Lanjut 💕'
                             }, true);
 
@@ -759,98 +759,420 @@
 })();
 
 // ==========================================
-// 1. FUNGSI FOTO MEMBESAR (LIGHTBOX) & PEMUTAR MUSIK
+// 1. FUNGSI FOTO MEMBESAR (LIGHTBOX), DEK 5 KARTU INTERAKTIF & PEMUTAR EMBED
 // ==========================================
-document.addEventListener("DOMContentLoaded", function () {
-    const daftarFoto = document.querySelectorAll('.gallery-scroll img, .polaroid, .planet-card');
+function normalizeEmbedInfo(rawUrl) {
+    if (!rawUrl) return { embedUrl: '', platform: '' };
+    const url = rawUrl.trim();
+
+    // Deteksi YouTube (mendukung link watch?v=, youtu.be/, shorts/, live/, maupun embed/)
+    const ytMatch = url.match(/(?:youtube\.com\/(?:embed\/|shorts\/|live\/|watch\?(?:.*&)?v=)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+    if (ytMatch) {
+        const videoId = ytMatch[1];
+        const embedUrl = url.includes('/embed/')
+            ? url
+            : `https://www.youtube.com/embed/${videoId}?rel=0`;
+        return {
+            embedUrl,
+            platform: 'youtube',
+            videoId,
+            thumbUrl: `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`
+        };
+    }
+    if (url.includes('youtube.com') || url.includes('youtu.be')) {
+        return { embedUrl: url, platform: 'youtube' };
+    }
+
+    // Deteksi Spotify (mendukung link share biasa open.spotify.com/track/... maupun /embed/)
+    const spMatch = url.match(/open\.spotify\.com\/(?:intl-[a-zA-Z-]+\/)?(?:embed\/)?(track|album|playlist|artist)\/([a-zA-Z0-9]+)/);
+    if (spMatch) {
+        const spType = spMatch[1];
+        const spId = spMatch[2];
+        const embedUrl = url.includes('/embed/')
+            ? url
+            : `https://open.spotify.com/embed/${spType}/${spId}?utm_source=generator`;
+        return {
+            embedUrl,
+            platform: 'spotify',
+            publicUrl: `https://open.spotify.com/${spType}/${spId}`
+        };
+    }
+    if (url.includes('spotify.com')) {
+        return { embedUrl: url, platform: 'spotify' };
+    }
+
+    if (url.includes('facebook.com')) {
+        return { embedUrl: url, platform: 'facebook' };
+    }
+
+    return { embedUrl: url, platform: 'other' };
+}
+
+function openMediaModalFromCard(el) {
     const modal = document.getElementById('image-modal');
     const modalImg = document.getElementById('modal-img');
-    const modalIframe = document.getElementById('modal-iframe'); // Panggil elemen iframe
+    const modalIframe = document.getElementById('modal-iframe');
     const modalCaption = document.getElementById('modal-caption');
+    if (!modal || !modalImg || !modalIframe) return;
 
-    if (daftarFoto.length > 0 && modal && modalImg) {
+    if (modalCaption) modalCaption.innerText = '';
+    modalImg.style.display = 'block';
+    modalIframe.style.display = 'none';
+    modalIframe.src = '';
+
+    // A. Kartu dengan data-embed (YouTube / Spotify / dll)
+    if (el.classList.contains('planet-card') && el.hasAttribute('data-embed')) {
+        modalImg.style.display = 'none';
+        modalIframe.style.display = 'block';
+
+        const info = normalizeEmbedInfo(el.getAttribute('data-embed'));
+        modalIframe.src = info.embedUrl;
+
+        // Jeda musik latar website sementara saat memutar YouTube / Spotify
+        const bgMusic = document.getElementById('bg-music');
+        if (bgMusic && !bgMusic.paused) {
+            bgMusic.pause();
+            bgMusic.dataset.resumeAfterModal = 'true';
+        }
+
+        modalIframe.classList.remove('iframe-spotify', 'iframe-youtube', 'iframe-facebook');
+        if (info.platform === 'youtube') {
+            modalIframe.classList.add('iframe-youtube');
+        } else if (info.platform === 'spotify') {
+            modalIframe.classList.add('iframe-spotify');
+        } else if (info.platform === 'facebook') {
+            modalIframe.classList.add('iframe-facebook');
+        }
+
+        const customCaption = el.getAttribute('data-caption');
+        const capNode = el.querySelector('.planet-caption');
+        const teksCaption = customCaption ? customCaption : (capNode ? capNode.innerText : '');
+        if (modalCaption) modalCaption.innerText = teksCaption;
+    }
+    // B. Kartu Favorit Biasa (Food / Drink / Person)
+    else if (el.classList.contains('planet-card')) {
+        const imgNode = el.querySelector('img');
+        if (imgNode) modalImg.src = imgNode.src;
+        modalImg.style.aspectRatio = '3 / 4';
+
+        const customCaption = el.getAttribute('data-caption');
+        const capNode = el.querySelector('.planet-caption');
+        const teksCaption = customCaption ? customCaption : (capNode ? capNode.innerText : '');
+        if (modalCaption) modalCaption.innerText = teksCaption;
+    }
+    // C. Kartu Polaroid
+    else if (el.classList.contains('polaroid')) {
+        const imgEl = el.querySelector('img');
+        if (imgEl) modalImg.src = imgEl.src;
+        modalImg.style.aspectRatio = '3 / 4';
+        modalImg.style.width = 'auto';
+        modalImg.style.height = '70vh';
+        modalImg.style.maxWidth = '85vw';
+        modalImg.style.maxHeight = '72vh';
+        modalImg.style.objectFit = 'cover';
+
+        const customCaption = el.getAttribute('data-caption');
+        const capElem = el.querySelector('.caption');
+        const teksCaption = customCaption ? customCaption : (capElem ? capElem.innerText : '');
+        if (modalCaption) modalCaption.innerText = teksCaption;
+    }
+    // D. Foto Galeri Scratch Card
+    else {
+        modalImg.src = el.src;
+        modalImg.style.aspectRatio = '9 / 16';
+        modalImg.style.width = 'auto';
+        modalImg.style.height = '75vh';
+        modalImg.style.maxWidth = '85vw';
+        modalImg.style.maxHeight = '75vh';
+        modalImg.style.objectFit = 'cover';
+    }
+
+    modal.classList.add('show-modal');
+}
+
+function initInteractiveFavoritesDeck() {
+    const stage = document.getElementById('fav-deck-stage');
+    const cards = Array.from(document.querySelectorAll('.fav-card'));
+    const tabs = Array.from(document.querySelectorAll('.fav-tab-pill'));
+    const dots = Array.from(document.querySelectorAll('.fav-dot'));
+    const prevBtn = document.getElementById('fav-prev-btn');
+    const nextBtn = document.getElementById('fav-next-btn');
+
+    if (!stage || cards.length === 0) return;
+
+    const total = cards.length;
+    let activeIndex = 0;
+
+    // Sinkronkan thumbnail otomatis untuk YouTube & Spotify hanya jika belum memakai foto lokal khusus
+    cards.forEach(card => {
+        if (!card.hasAttribute('data-embed')) return;
+        const info = normalizeEmbedInfo(card.getAttribute('data-embed'));
+
+        if (info.platform === 'youtube' && info.thumbUrl) {
+            const ytImg = card.querySelector('.yt-auto-thumb');
+            if (ytImg) {
+                const rawSrc = (ytImg.getAttribute('src') || '').trim();
+                if (!rawSrc || rawSrc.includes('img.youtube.com')) {
+                    ytImg.src = info.thumbUrl;
+                } else {
+                    ytImg.addEventListener('error', () => { ytImg.src = info.thumbUrl; }, { once: true });
+                }
+            }
+        } else if (info.platform === 'spotify' && info.publicUrl) {
+            const spImg = card.querySelector('.spotify-auto-thumb');
+            if (spImg) {
+                const rawSrc = (spImg.getAttribute('src') || '').trim();
+                const fetchSpotifyThumb = () => {
+                    fetch('https://open.spotify.com/oembed?url=' + encodeURIComponent(info.publicUrl))
+                        .then(res => (res.ok ? res.json() : null))
+                        .then(data => {
+                            if (data && data.thumbnail_url) {
+                                spImg.src = data.thumbnail_url;
+                            }
+                        })
+                        .catch(() => { });
+                };
+                if (!rawSrc || rawSrc === 'img/2.jpeg' || rawSrc.includes('spotifycdn.com')) {
+                    fetchSpotifyThumb();
+                } else {
+                    spImg.addEventListener('error', fetchSpotifyThumb, { once: true });
+                }
+            }
+        }
+    });
+
+    function getCircularOffset(index, center) {
+        let diff = index - center;
+        const half = Math.floor(total / 2);
+        if (diff > half) diff -= total;
+        if (diff < -half) diff += total;
+        return diff;
+    }
+
+    function layoutDeck(dragOffsetX = 0, tiltX = 0, tiltY = 0) {
+        const isMobile = window.innerWidth <= 600;
+        const stepX1 = isMobile ? 76 : 118;
+        const stepX2 = isMobile ? 126 : 200;
+
+        cards.forEach((card, i) => {
+            const offset = getCircularOffset(i, activeIndex);
+            const absOff = Math.abs(offset);
+
+            card.classList.toggle('is-active', offset === 0);
+
+            let tx = 0;
+            let ty = 0;
+            let tz = 0;
+            let rotZ = 0;
+            let rotY = 0;
+            let rotX = 0;
+            let scale = 1;
+            let opacity = 1;
+            let zIndex = 10 - absOff * 2;
+
+            if (offset === 0) {
+                tx = dragOffsetX * 0.55;
+                ty = Math.abs(dragOffsetX) * 0.04;
+                tz = 30;
+                rotZ = dragOffsetX * 0.045;
+                rotY = tiltY + dragOffsetX * 0.04;
+                rotX = tiltX;
+                scale = 1;
+                opacity = 1;
+                zIndex = 12;
+            } else if (absOff === 1) {
+                const dir = Math.sign(offset);
+                tx = dir * stepX1 + dragOffsetX * 0.22;
+                ty = 16;
+                tz = -45;
+                rotZ = dir * 8;
+                rotY = dir * -14;
+                scale = 0.86;
+                opacity = 0.92;
+                zIndex = 8;
+            } else {
+                const dir = Math.sign(offset);
+                tx = dir * stepX2 + dragOffsetX * 0.1;
+                ty = 34;
+                tz = -110;
+                rotZ = dir * 15;
+                rotY = dir * -22;
+                scale = 0.73;
+                opacity = 0.62;
+                zIndex = 4;
+            }
+
+            card.style.zIndex = String(zIndex);
+            card.style.opacity = String(opacity);
+            card.style.transform =
+                `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, ${tz}px) ` +
+                `rotateX(${rotX.toFixed(1)}deg) rotateY(${rotY.toFixed(1)}deg) rotateZ(${rotZ.toFixed(1)}deg) ` +
+                `scale(${scale})`;
+        });
+
+        tabs.forEach((tab, idx) => tab.classList.toggle('active', idx === activeIndex));
+        dots.forEach((dot, idx) => dot.classList.toggle('active', idx === activeIndex));
+    }
+
+    function goToCard(newIndex) {
+        activeIndex = ((newIndex % total) + total) % total;
+        layoutDeck(0, 0, 0);
+    }
+
+    // Tab kategori & indikator titik
+    tabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+            const idx = parseInt(tab.getAttribute('data-index'), 10);
+            if (!isNaN(idx)) goToCard(idx);
+        });
+    });
+
+    dots.forEach(dot => {
+        dot.addEventListener('click', () => {
+            const idx = parseInt(dot.getAttribute('data-index'), 10);
+            if (!isNaN(idx)) goToCard(idx);
+        });
+    });
+
+    if (prevBtn) prevBtn.addEventListener('click', () => goToCard(activeIndex - 1));
+    if (nextBtn) nextBtn.addEventListener('click', () => goToCard(activeIndex + 1));
+
+    // Drag / Swipe interaktif (Touch & Mouse) + 3D Tilt pada kartu tengah
+    let isPointerDown = false;
+    let startX = 0;
+    let startY = 0;
+    let currentDragX = 0;
+    let movedSignificantly = false;
+    let dragLockHorizontal = null;
+
+    function onDragStart(clientX, clientY) {
+        isPointerDown = true;
+        startX = clientX;
+        startY = clientY;
+        currentDragX = 0;
+        movedSignificantly = false;
+        dragLockHorizontal = null;
+        cards.forEach(c => c.classList.add('is-dragging'));
+    }
+
+    function onDragMove(clientX, clientY, e) {
+        if (!isPointerDown) return false;
+        const dx = clientX - startX;
+        const dy = clientY - startY;
+
+        if (dragLockHorizontal === null && (Math.abs(dx) > 6 || Math.abs(dy) > 6)) {
+            dragLockHorizontal = Math.abs(dx) > Math.abs(dy);
+        }
+
+        if (dragLockHorizontal === false) {
+            return false;
+        }
+
+        if (Math.abs(dx) > 10) {
+            movedSignificantly = true;
+            if (e && e.cancelable) e.preventDefault();
+        }
+
+        currentDragX = Math.max(-180, Math.min(180, dx));
+        layoutDeck(currentDragX, 0, 0);
+        return true;
+    }
+
+    function onDragEnd() {
+        if (!isPointerDown) return;
+        isPointerDown = false;
+        cards.forEach(c => c.classList.remove('is-dragging'));
+
+        if (currentDragX <= -45) {
+            goToCard(activeIndex + 1);
+        } else if (currentDragX >= 45) {
+            goToCard(activeIndex - 1);
+        } else {
+            layoutDeck(0, 0, 0);
+        }
+        currentDragX = 0;
+    }
+
+    stage.addEventListener('touchstart', (e) => {
+        if (e.touches.length > 0) {
+            onDragStart(e.touches[0].clientX, e.touches[0].clientY);
+        }
+    }, { passive: true });
+
+    stage.addEventListener('touchmove', (e) => {
+        if (e.touches.length > 0) {
+            onDragMove(e.touches[0].clientX, e.touches[0].clientY, e);
+        }
+    }, { passive: false });
+
+    stage.addEventListener('touchend', onDragEnd);
+    stage.addEventListener('touchcancel', onDragEnd);
+
+    stage.addEventListener('mousedown', (e) => {
+        onDragStart(e.clientX, e.clientY);
+    });
+
+    window.addEventListener('mousemove', (e) => {
+        if (isPointerDown) {
+            onDragMove(e.clientX, e.clientY, e);
+        }
+    });
+
+    window.addEventListener('mouseup', onDragEnd);
+
+    // Klik pada kartu: kartu samping -> geser ke tengah; kartu tengah -> buka foto / player YouTube / Spotify
+    cards.forEach((card, idx) => {
+        card.addEventListener('click', (e) => {
+            if (movedSignificantly) {
+                e.preventDefault();
+                e.stopPropagation();
+                movedSignificantly = false;
+                return;
+            }
+
+            if (idx !== activeIndex) {
+                goToCard(idx);
+            } else {
+                openMediaModalFromCard(card);
+            }
+        });
+
+        // 3D Tilt & Glare interaktif saat kursor bergerak di atas kartu tengah
+        card.addEventListener('mousemove', (e) => {
+            if (isPointerDown || idx !== activeIndex) return;
+            const rect = card.getBoundingClientRect();
+            const px = (e.clientX - rect.left) / rect.width;
+            const py = (e.clientY - rect.top) / rect.height;
+            const tiltX = (0.5 - py) * 13;
+            const tiltY = (px - 0.5) * 15;
+
+            card.style.setProperty('--glare-x', (px * 100).toFixed(1) + '%');
+            card.style.setProperty('--glare-y', (py * 100).toFixed(1) + '%');
+            layoutDeck(0, tiltX, tiltY);
+        });
+
+        card.addEventListener('mouseleave', () => {
+            if (!isPointerDown && idx === activeIndex) {
+                layoutDeck(0, 0, 0);
+            }
+        });
+    });
+
+    window.addEventListener('resize', () => layoutDeck(0, 0, 0));
+    layoutDeck(0, 0, 0);
+}
+
+document.addEventListener("DOMContentLoaded", function () {
+    const daftarFoto = document.querySelectorAll('.gallery-scroll img, .polaroid');
+    if (daftarFoto.length > 0) {
         daftarFoto.forEach(foto => {
             foto.addEventListener('click', function () {
-
-                // Reset layar setiap kali diklik
-                if (modalCaption) modalCaption.innerText = "";
-                modalImg.style.display = 'block'; // Tampilkan foto sebagai default
-                modalIframe.style.display = 'none'; // Sembunyikan musik sebagai default
-                modalIframe.src = ""; // Kosongkan lagu sebelumnya
-
-                // A. JIKA YANG DIKLIK ADALAH KARTU LAGU/VIDEO (Punya data-embed)
-                if (this.classList.contains('planet-card') && this.hasAttribute('data-embed')) {
-                    modalImg.style.display = 'none'; // Sembunyikan foto
-                    modalIframe.style.display = 'block'; // Tampilkan alat musik/video
-
-                    const embedUrl = this.getAttribute('data-embed');
-                    modalIframe.src = embedUrl; // Masukkan link
-
-                    // Jeda musik latar agar tidak bertabrakan dengan lagu YouTube
-                    const bgMusic = document.getElementById('bg-music');
-                    if (bgMusic && !bgMusic.paused) {
-                        bgMusic.pause();
-                        bgMusic.dataset.resumeAfterModal = 'true';
-                    }
-
-                    // Hapus class lama
-                    modalIframe.classList.remove('iframe-spotify', 'iframe-youtube', 'iframe-facebook');
-
-                    // Deteksi platform untuk penyesuaian rasio (16:9 untuk YouTube, Kotak untuk Spotify, 9:16 untuk Facebook)
-                    if (embedUrl.includes('youtube.com') || embedUrl.includes('youtu.be')) {
-                        modalIframe.classList.add('iframe-youtube');
-                    } else if (embedUrl.includes('spotify.com')) {
-                        modalIframe.classList.add('iframe-spotify');
-                    } else if (embedUrl.includes('facebook.com')) {
-                        modalIframe.classList.add('iframe-facebook');
-                    }
-
-                    const customCaption = this.getAttribute('data-caption');
-                    const teksCaption = customCaption ? customCaption : this.querySelector('.planet-caption').innerText;
-                    if (modalCaption) modalCaption.innerText = teksCaption;
-                }
-                // B. JIKA YANG DIKLIK ADALAH KARTU 3D BIASA (Bukan Lagu)
-                else if (this.classList.contains('planet-card')) {
-                    modalImg.src = this.querySelector('img').src;
-                    modalImg.style.aspectRatio = "3 / 4";
-
-                    const customCaption = this.getAttribute('data-caption');
-                    const teksCaption = customCaption ? customCaption : this.querySelector('.planet-caption').innerText;
-                    if (modalCaption) modalCaption.innerText = teksCaption;
-                }
-                // C. JIKA YANG DIKLIK ADALAH POLAROID
-                else if (this.classList.contains('polaroid')) {
-                    const imgEl = this.querySelector('img');
-                    if (imgEl) {
-                        modalImg.src = imgEl.src;
-                    }
-                    modalImg.style.aspectRatio = "3 / 4";
-                    modalImg.style.width = "auto";
-                    modalImg.style.height = "70vh";
-                    modalImg.style.maxWidth = "85vw";
-                    modalImg.style.maxHeight = "72vh";
-                    modalImg.style.objectFit = "cover";
-
-                    const customCaption = this.getAttribute('data-caption');
-                    const capElem = this.querySelector('.caption');
-                    const teksCaption = customCaption ? customCaption : (capElem ? capElem.innerText : '');
-                    if (modalCaption) modalCaption.innerText = teksCaption;
-                }
-                // D. JIKA YANG DIKLIK ADALAH GALERI CINTA
-                else {
-                    modalImg.src = this.src;
-                    modalImg.style.aspectRatio = "9 / 16";
-                    modalImg.style.width = "auto";
-                    modalImg.style.height = "75vh";
-                    modalImg.style.maxWidth = "85vw";
-                    modalImg.style.maxHeight = "75vh";
-                    modalImg.style.objectFit = "cover";
-                }
-
-                modal.classList.add('show-modal');
+                openMediaModalFromCard(this);
             });
         });
     }
+
+    initInteractiveFavoritesDeck();
 
     const semuaTeksKetikan = document.querySelectorAll('.typing-text');
     semuaTeksKetikan.forEach(el => {
@@ -893,11 +1215,27 @@ function tutupModal() {
 // ==========================================
 function initVideoMemories() {
     const videos = document.querySelectorAll('.memory-video');
+    const muteButtons = document.querySelectorAll('.video-mute-toggle');
     const bgMusic = document.getElementById('bg-music');
 
+    function updateMuteButtonUI(video) {
+        const btn = document.querySelector(`.video-mute-toggle[data-video-target="${video.id}"]`);
+        if (!btn) return;
+        const isMutedNow = video.muted || video.volume === 0;
+        if (isMutedNow) {
+            btn.textContent = '🔇 Tap suara';
+            btn.classList.add('is-muted');
+            btn.classList.remove('is-unmuted');
+        } else {
+            btn.textContent = '🔊 Suara On';
+            btn.classList.remove('is-muted');
+            btn.classList.add('is-unmuted');
+        }
+    }
+
     // Sinkronisasi otomatis audio:
-    // Jika ada video yang sedang bersuara, matikan lagu website.
-    // Jika sudah tidak ada suara musik dari video (di-mute, pause, selesai), nyalakan kembali lagu website.
+    // Jika ada video yang di-unmute dan sedang berputar, hentikan sementara backsound website.
+    // Jika semua video di-mute / dijeda, lanjutkan kembali backsound website secara otomatis.
     function syncBgMusicWithVideoAudio() {
         if (!bgMusic) return;
 
@@ -909,13 +1247,11 @@ function initVideoMemories() {
         });
 
         if (isAnyVideoProducingSound) {
-            // Video sedang bersuara: matikan lagu website
             if (!bgMusic.paused) {
                 bgMusic.pause();
                 bgMusic.dataset.pausedByVideo = 'true';
             }
         } else {
-            // Sudah tidak ada suara dari video: otomatis nyalakan kembali lagu website
             if (bgMusic.dataset.pausedByVideo === 'true') {
                 delete bgMusic.dataset.pausedByVideo;
                 bgMusic.play().catch(() => { });
@@ -950,8 +1286,11 @@ function initVideoMemories() {
     }
 
     videos.forEach(video => {
-        // Otomatis mute suara pada video saat awal dimuat
+        // Default suara di-mute agar autoplay berjalan lancar di semua browser
+        video.defaultMuted = true;
         video.muted = true;
+        video.loop = true;
+        updateMuteButtonUI(video);
 
         // Sesuaikan rasio kontainer secara dinamis dengan rasio asli file video
         video.addEventListener('loadedmetadata', function () {
@@ -969,18 +1308,36 @@ function initVideoMemories() {
 
         // Saat video mulai diputar
         video.addEventListener('play', function () {
-            // Hentikan video lain jika sedang menyala agar tidak bertumpuk
-            videos.forEach(otherVideo => {
-                if (otherVideo !== video && !otherVideo.paused) {
-                    otherVideo.pause();
-                }
-            });
-
+            delete video.dataset.userPaused;
+            // Jika video ini sedang tidak di-mute, mute video lain agar suara tidak bertumpuk
+            if (!video.muted && video.volume > 0) {
+                videos.forEach(otherVideo => {
+                    if (otherVideo !== video && !otherVideo.muted) {
+                        otherVideo.muted = true;
+                        updateMuteButtonUI(otherVideo);
+                    }
+                });
+            }
             syncBgMusicWithVideoAudio();
         });
 
-        // Saat user mengklik ikon volume pada pemutar video (unmute / mute / ubah volume)
+        // Saat user unmute / mute / ubah volume (baik dari kontrol bawaan maupun tombol)
         video.addEventListener('volumechange', function () {
+            updateMuteButtonUI(video);
+
+            // Jika video baru saja di-unmute: mute video lainnya & pastikan video ini berjalan
+            if (!video.muted && video.volume > 0) {
+                videos.forEach(otherVideo => {
+                    if (otherVideo !== video && !otherVideo.muted) {
+                        otherVideo.muted = true;
+                        updateMuteButtonUI(otherVideo);
+                    }
+                });
+                if (video.paused) {
+                    video.play().catch(() => { });
+                }
+            }
+
             syncBgMusicWithVideoAudio();
         });
 
@@ -989,15 +1346,77 @@ function initVideoMemories() {
             syncBgMusicWithVideoAudio();
         });
 
-        // Saat video selesai diputar
+        // Saat video selesai diputar (jika loop dimatikan)
         video.addEventListener('ended', function () {
-            // Siapkan kembali kondisi muted agar saat diputar ulang otomatis mute
-            video.muted = true;
             syncBgMusicWithVideoAudio();
         });
     });
 
-    // Pengecekan orientasi layar
+    // Tombol cepat Tap Suara (Mute / Unmute) di pojok kanan atas video
+    muteButtons.forEach(btn => {
+        btn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            const targetId = btn.getAttribute('data-video-target');
+            const video = document.getElementById(targetId);
+            if (!video) return;
+
+            const willUnmute = video.muted || video.volume === 0;
+            if (willUnmute) {
+                // Mute video lain terlebih dahulu
+                videos.forEach(otherVideo => {
+                    if (otherVideo !== video) {
+                        otherVideo.muted = true;
+                        updateMuteButtonUI(otherVideo);
+                    }
+                });
+                video.muted = false;
+                if (video.volume === 0) video.volume = 1;
+                if (video.paused) {
+                    video.play().catch(() => { });
+                }
+            } else {
+                video.muted = true;
+            }
+
+            updateMuteButtonUI(video);
+            syncBgMusicWithVideoAudio();
+        });
+    });
+
+    // Autoplay otomatis saat bagian video terlihat di layar
+    if ('IntersectionObserver' in window) {
+        const videoObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                const vid = entry.target;
+                if (entry.isIntersecting) {
+                    if (vid.paused && vid.dataset.userPaused !== 'true') {
+                        vid.play().catch(() => { });
+                    }
+                } else {
+                    // Jika video di-scroll keluar layar saat sedang bersuara, mute kembali agar backsound website menyala lagi
+                    if (!vid.muted) {
+                        vid.muted = true;
+                        updateMuteButtonUI(vid);
+                        syncBgMusicWithVideoAudio();
+                    }
+                }
+            });
+        }, { threshold: 0.25 });
+
+        videos.forEach(v => videoObserver.observe(v));
+    }
+
+    // Fungsi global untuk memulai autoplay semua video saat halaman utama dibuka
+    window.startAutoplayMemoryVideos = function () {
+        videos.forEach(v => {
+            v.defaultMuted = true;
+            if (v.paused) {
+                v.play().catch(() => { });
+            }
+        });
+    };
+
+    // Pengecekan orientasi layar (hanya tampilkan overlay jika video benar-benar landscape)
     function checkOrientation() {
         const isLandscape = window.matchMedia("(orientation: landscape)").matches || (window.innerWidth > window.innerHeight);
         const isMobile = window.innerWidth <= 768 || ('ontouchstart' in window && window.innerWidth <= 900);
@@ -1006,19 +1425,17 @@ function initVideoMemories() {
         overlays.forEach(overlay => {
             const card = overlay.closest('.video-card-item');
             const video = card ? card.querySelector('.memory-video') : null;
-            const isVideoPortrait = video && video.videoWidth && video.videoHeight && (video.videoWidth <= video.videoHeight);
+            const isVideoLandscape = video && video.videoWidth && video.videoHeight && (video.videoWidth > video.videoHeight);
 
-            // Jangan tampilkan overlay jika user sudah memilih tonton langsung atau jika video portrait
-            if (overlay.dataset.dismissed === 'true' || isVideoPortrait) {
+            // Hanya tampilkan saran putar layar jika videonya landscape dan belum di-dismiss
+            if (!isVideoLandscape || overlay.dataset.dismissed === 'true') {
                 overlay.style.display = 'none';
                 return;
             }
 
             if (isMobile && !isLandscape) {
-                // Di HP mode vertikal: tampilkan saran putar HP
                 overlay.style.display = 'flex';
             } else {
-                // Di mode horizontal atau di desktop: sembunyikan overlay
                 overlay.style.display = 'none';
             }
         });
@@ -1113,6 +1530,10 @@ function bukaKado() {
 
         if (landingPage) landingPage.style.display = 'none';
         if (mainContent) mainContent.classList.remove('hidden');
+
+        if (typeof window.startAutoplayMemoryVideos === 'function') {
+            window.startAutoplayMemoryVideos();
+        }
 
         jalankanAnimasiScroll();
     }, 450);
@@ -1214,10 +1635,16 @@ function toggleMusic() {
     if (!bgMusic) return;
 
     if (bgMusic.paused) {
+        delete bgMusic.dataset.pausedByVideo;
+        // Jika user menyalakan backsound manual, mute video yang sedang bersuara agar tidak tabrakan
+        document.querySelectorAll('.memory-video').forEach(v => {
+            if (!v.muted) v.muted = true;
+        });
         bgMusic.play().catch(console.error);
         iconPlay.style.display = 'none';
         iconPause.style.display = 'block';
     } else {
+        delete bgMusic.dataset.pausedByVideo;
         bgMusic.pause();
         iconPlay.style.display = 'block';
         iconPause.style.display = 'none';
@@ -1355,7 +1782,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             // Update hint
             if (galleryHint) {
-                galleryHint.textContent = '✨ Foto ' + clearedSet.size + ' Husi ' + totalCanvases + ' Loke ona ✨';
+                galleryHint.textContent = '✨ Foto ' + clearedSet.size + ' dari ' + totalCanvases + ' sudah terbuka ✨';
             }
 
             // Cek apakah semua sudah dibersihkan
@@ -1370,7 +1797,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     galleryScroll.addEventListener('scroll', updateSlider);
                 }
                 if (galleryHint) {
-                    galleryHint.textContent = 'Foto Sira Nee Loke Hotu ona! Dada ba sorin atu hare…';
+                    galleryHint.textContent = 'Semua foto sudah terbuka! Geser ke samping untuk melihat…';
                     galleryHint.classList.add('hint-unlocked');
                 }
             } else {
@@ -1531,8 +1958,10 @@ function tutupHalamanLilin() {
         holdInterval = null;
     }
 
-    // Hapus event listeners
+    // Hapus event listeners & hentikan kembang api
     hapusHoldListeners(candlePage);
+    hentikanKembangApi();
+    candlePage.classList.remove('fireworks-active');
 
     // Fade out
     candlePage.classList.remove('visible');
@@ -1585,7 +2014,8 @@ function hapusHoldListeners(candlePage) {
 }
 
 function buatSparkleBackground(container) {
-    for (let i = 0; i < 30; i++) {
+    const count = window.innerWidth <= 768 ? 14 : 24;
+    for (let i = 0; i < count; i++) {
         const sparkle = document.createElement('div');
         sparkle.classList.add('candle-sparkle');
         sparkle.style.left = Math.random() * 100 + '%';
@@ -1610,7 +2040,7 @@ function mulaiTiupLilin() {
     // Tampilkan progress bar & hint
     if (progressBar) progressBar.classList.add('show-bar');
     if (tapHint) {
-        tapHint.textContent = 'Hanehan no tahan layar atu Huu lilin';
+        tapHint.textContent = 'Tekan dan tahan layar untuk meniup lilin';
         tapHint.className = 'tap-hint show-hint';
     }
 
@@ -1679,7 +2109,7 @@ function stopHolding() {
 
     // Tampilkan hint untuk menekan lagi (jika belum selesai)
     if (holdCurrentStage > 0 && holdCurrentStage < 3 && tapHint) {
-        tapHint.textContent = '🌬️ Taka no kaer nafatin atu kontinua';
+        tapHint.textContent = '🌬️ Tekan dan tahan terus untuk melanjutkan';
         tapHint.className = 'tap-hint show-hint';
     }
 }
@@ -1712,7 +2142,7 @@ function tampilkanTahap1() {
     const flames = document.querySelectorAll('.candle-flame');
 
     if (msg) {
-        msg.textContent = 'lilin hahu Huu ona...';
+        msg.textContent = 'Lilin mulai ditiup...';
         msg.className = 'candle-message show-msg';
     }
 
@@ -1729,7 +2159,7 @@ function tampilkanTahap2() {
     if (msg) {
         msg.className = 'candle-message'; // fade out dulu
         setTimeout(() => {
-            msg.textContent = 'Make a wish, hasae orasaun.. ';
+            msg.textContent = 'Make a wish, panjatkan doa terbaikmu...';
             msg.className = 'candle-message show-msg';
         }, 400);
     }
@@ -1767,90 +2197,630 @@ function tampilkanTahap3() {
         }, index * 400);
     });
 
-    // Setelah semua api mati
+    // Setelah semua api mati -> luncurkan kembang api ringan anti-lag
     setTimeout(() => {
-        buatConfetti();
+        if (candlePage) candlePage.classList.add('fireworks-active');
+        mulaiKembangApiRingan();
 
         setTimeout(() => {
             if (msg) {
-                msg.textContent = "Semoga buat hotu ne'ebé ita reza no hakarak bele realiza lalais, hein! Amén 🤍";
+                msg.textContent = 'Semoga semua yang kamu doakan dan harapkan segera terwujud! Amin 🤍';
                 msg.className = 'candle-message show-msg final-msg';
             }
-        }, 600);
-    }, flames.length * 400 + 500);
+        }, 550);
+    }, flames.length * 400 + 450);
 
     // Hapus event listeners karena sudah selesai
     if (candlePage) hapusHoldListeners(candlePage);
 }
 
-function buatConfetti() {
-    const colors = [
-        '#ff6b81', '#ffb6c1', '#a55eea', '#6c5ce7', '#ffd700',
-        '#ff9ff3', '#f368e0', '#ffffff', '#00d2d3', '#ff6348',
-        '#7bed9f', '#ffa502', '#ff4757', '#2ed573', '#eccc68',
-        '#ff7eb3', '#c56cf0', '#17c0eb', '#ffc312'
+// ==========================================
+// ANIMASI KEMBANG API RINGAN (MOBILE-OPTIMIZED 60FPS, ANTI-LAG)
+// Menggunakan 1 Canvas ringan tanpa shadowBlur & tanpa spam DOM
+// ==========================================
+let fwAnimId = null;
+let fwScheduleTimers = [];
+let fwTapHandler = null;
+let fwResizeHandler = null;
+
+function hentikanKembangApi() {
+    if (fwAnimId) {
+        cancelAnimationFrame(fwAnimId);
+        fwAnimId = null;
+    }
+    fwScheduleTimers.forEach(t => clearTimeout(t));
+    fwScheduleTimers = [];
+
+    const candlePage = document.getElementById('candle-page');
+    if (candlePage && fwTapHandler) {
+        candlePage.removeEventListener('pointerdown', fwTapHandler);
+        fwTapHandler = null;
+    }
+    if (fwResizeHandler) {
+        window.removeEventListener('resize', fwResizeHandler);
+        fwResizeHandler = null;
+    }
+
+    const canvas = document.getElementById('fireworks-canvas');
+    if (canvas) {
+        const ctx = canvas.getContext('2d');
+        if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+}
+
+function mulaiKembangApiRingan() {
+    hentikanKembangApi();
+
+    const canvas = document.getElementById('fireworks-canvas');
+    const candlePage = document.getElementById('candle-page');
+    if (!canvas || !candlePage) return;
+
+    const ctx = canvas.getContext('2d', { alpha: true });
+    if (!ctx) return;
+
+    const isMobile = window.innerWidth <= 768;
+    // Batasi DPR di HP (maks 1.5) agar fill-rate GPU tetap ringan & 60fps mulus
+    const dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2);
+    const MAX_SPARKS = isMobile ? 115 : 210;
+
+    let viewW = window.innerWidth;
+    let viewH = window.innerHeight;
+
+    function resizeCanvas() {
+        viewW = window.innerWidth;
+        viewH = window.innerHeight;
+        canvas.width = Math.floor(viewW * dpr);
+        canvas.height = Math.floor(viewH * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    resizeCanvas();
+    fwResizeHandler = resizeCanvas;
+    window.addEventListener('resize', fwResizeHandler);
+
+    // Palet warna mewah yang kontras di latar pastel senja (Strawberry Ruby, Champagne Gold, Amethyst, Rose)
+    const palettes = [
+        ['#ff1744', '#ff6090', '#ffd54f', '#fff3e0'], // Ruby Strawberry & Champagne Gold
+        ['#ffb300', '#ffd740', '#ff6d00', '#fff8e1'], // 24K Royal Gold
+        ['#d500f9', '#ff4081', '#ff80ab', '#ffe57f'], // Amethyst & Rose Pink
+        ['#00b0ff', '#ff4081', '#ffd740', '#ffffff']  // Sky Sapphire & Strawberry Gold
     ];
-    const shapes = ['circle', 'rect', 'star', 'heart', 'ribbon'];
-    const animStyles = ['', 'confetti-swirl', 'confetti-zigzag'];
 
-    function burstWave(count, delayBase) {
-        for (let i = 0; i < count; i++) {
-            const confetti = document.createElement('div');
-            confetti.classList.add('confetti-piece');
+    const rockets = [];
+    const sparks = [];
+    let lastTime = performance.now();
+    let sequenceDone = false;
 
-            const color = colors[Math.floor(Math.random() * colors.length)];
-            const shape = shapes[Math.floor(Math.random() * shapes.length)];
-            const animStyle = animStyles[Math.floor(Math.random() * animStyles.length)];
-            const size = 5 + Math.random() * 10;
+    function spawnBurst(x, y, styleType) {
+        const palette = palettes[Math.floor(Math.random() * palettes.length)];
+        const baseCount = isMobile ? 28 : 44;
 
-            if (animStyle) confetti.classList.add(animStyle);
-
-            if (shape === 'star') {
-                confetti.classList.add('confetti-star');
-                confetti.textContent = '⭐';
-                confetti.style.fontSize = (10 + Math.random() * 8) + 'px';
-            } else if (shape === 'heart') {
-                confetti.classList.add('confetti-heart');
-                confetti.textContent = '💖';
-                confetti.style.fontSize = (8 + Math.random() * 8) + 'px';
-            } else if (shape === 'ribbon') {
-                confetti.classList.add('confetti-ribbon');
-                confetti.style.width = (3 + Math.random() * 4) + 'px';
-                confetti.style.height = (14 + Math.random() * 12) + 'px';
-                confetti.style.background = color;
-                confetti.style.borderRadius = '1px';
-            } else if (shape === 'rect') {
-                confetti.style.width = size + 'px';
-                confetti.style.height = (size * 0.5) + 'px';
-                confetti.style.background = color;
-                confetti.style.borderRadius = '2px';
-            } else {
-                confetti.style.width = size + 'px';
-                confetti.style.height = size + 'px';
-                confetti.style.background = color;
-                confetti.style.borderRadius = '50%';
+        if (styleType === 'heart') {
+            // Ledakan bentuk Hati Romantis
+            const heartPoints = isMobile ? 26 : 38;
+            const scale = isMobile ? 0.16 : 0.21;
+            for (let i = 0; i < heartPoints; i++) {
+                if (sparks.length >= MAX_SPARKS) break;
+                const t = (Math.PI * 2 * i) / heartPoints;
+                const hx = 16 * Math.pow(Math.sin(t), 3);
+                const hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+                const jitter = 0.92 + Math.random() * 0.16;
+                sparks.push({
+                    x,
+                    y,
+                    px: x,
+                    py: y,
+                    vx: hx * scale * jitter,
+                    vy: hy * scale * jitter,
+                    gravity: 0.032,
+                    drag: 0.968,
+                    alpha: 1,
+                    decay: 0.013 + Math.random() * 0.005,
+                    radius: isMobile ? 2.2 : 2.5,
+                    color: i % 3 === 0 ? '#ffd54f' : '#ff1744',
+                    twinkle: i % 2 === 0
+                });
             }
+            return;
+        }
 
-            // Wider spread across the entire screen
-            confetti.style.left = (5 + Math.random() * 90) + 'vw';
-            confetti.style.top = '-15px';
-            confetti.style.animationDuration = (2.5 + Math.random() * 3) + 's';
-            confetti.style.animationDelay = (delayBase + Math.random() * 1.2) + 's';
-
-            document.body.appendChild(confetti);
-
-            setTimeout(() => {
-                confetti.remove();
-            }, 8000 + delayBase * 1000);
+        // Chrysanthemum / Double-Ring Starburst
+        for (let i = 0; i < baseCount; i++) {
+            if (sparks.length >= MAX_SPARKS) break;
+            const isInnerRing = styleType === 'double' && i % 3 === 0;
+            const angle = (Math.PI * 2 * i) / baseCount + (Math.random() - 0.5) * 0.14;
+            const speed = isInnerRing
+                ? (1.4 + Math.random() * 1.1)
+                : (2.6 + Math.random() * 2.2);
+            sparks.push({
+                x,
+                y,
+                px: x,
+                py: y,
+                vx: Math.cos(angle) * speed,
+                vy: Math.sin(angle) * speed,
+                gravity: 0.048,
+                drag: 0.965,
+                alpha: 1,
+                decay: 0.013 + Math.random() * 0.007,
+                radius: isInnerRing ? 1.8 : (2.0 + Math.random() * 0.9),
+                color: palette[i % palette.length],
+                twinkle: i % 4 === 0
+            });
         }
     }
 
-    // Gelombang 1: Ledakan utama
-    burstWave(60, 0);
+    function launchRocket(normX, normTargetY, styleType) {
+        const startX = viewW * normX;
+        const startY = viewH + 10;
+        const targetX = startX + (Math.random() - 0.5) * 36;
+        const targetY = viewH * normTargetY;
+        const frames = isMobile ? 30 : 34;
 
-    // Gelombang 2: Ledakan kedua setelah 0.8 detik
-    setTimeout(() => burstWave(50, 0), 800);
+        rockets.push({
+            x: startX,
+            y: startY,
+            px: startX,
+            py: startY,
+            vx: (targetX - startX) / frames,
+            vy: (targetY - startY) / frames,
+            targetY,
+            styleType: styleType || 'normal',
+            color: '#ffd54f'
+        });
 
-    // Gelombang 3: Hujan confetti lanjutan
-    setTimeout(() => burstWave(40, 0), 2000);
+        ensureLoopRunning();
+    }
+
+    function renderFrame(now) {
+        const dt = Math.min((now - lastTime) / 16.667, 2);
+        lastTime = now;
+
+        ctx.clearRect(0, 0, viewW, viewH);
+
+        // 1. Update & gambar roket peluncur
+        for (let i = rockets.length - 1; i >= 0; i--) {
+            const r = rockets[i];
+            r.px = r.x;
+            r.py = r.y;
+            r.x += r.vx * dt;
+            r.y += r.vy * dt;
+
+            ctx.globalAlpha = 0.9;
+            ctx.strokeStyle = r.color;
+            ctx.lineWidth = 2.2;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(r.px, r.py);
+            ctx.lineTo(r.x, r.y);
+            ctx.stroke();
+
+            ctx.fillStyle = '#fff8e1';
+            ctx.beginPath();
+            ctx.arc(r.x, r.y, 2.4, 0, Math.PI * 2);
+            ctx.fill();
+
+            if (r.y <= r.targetY) {
+                spawnBurst(r.x, r.y, r.styleType);
+                // O(1) swap-remove
+                rockets[i] = rockets[rockets.length - 1];
+                rockets.pop();
+            }
+        }
+
+        // 2. Update & gambar partikel kembang api (tanpa shadowBlur agar 60fps ringan di HP)
+        ctx.lineCap = 'round';
+        for (let i = sparks.length - 1; i >= 0; i--) {
+            const s = sparks[i];
+            s.px = s.x;
+            s.py = s.y;
+
+            const dragFactor = Math.pow(s.drag, dt);
+            s.vx *= dragFactor;
+            s.vy = s.vy * dragFactor + s.gravity * dt;
+            s.x += s.vx * dt;
+            s.y += s.vy * dt;
+            s.alpha -= s.decay * dt;
+
+            if (s.alpha <= 0.02) {
+                sparks[i] = sparks[sparks.length - 1];
+                sparks.pop();
+                continue;
+            }
+
+            const flicker = s.twinkle && s.alpha < 0.55
+                ? (0.55 + 0.45 * Math.sin(now * 0.035 + i))
+                : 1;
+            const a = Math.max(0, Math.min(1, s.alpha * flicker));
+
+            // Ekor jejak cahaya
+            ctx.globalAlpha = a * 0.55;
+            ctx.strokeStyle = s.color;
+            ctx.lineWidth = s.radius * 0.95;
+            ctx.beginPath();
+            ctx.moveTo(s.px, s.py);
+            ctx.lineTo(s.x, s.y);
+            ctx.stroke();
+
+            // Halo lembut (pengganti shadowBlur yang sangat ringan di GPU mobile)
+            ctx.globalAlpha = a * 0.26;
+            ctx.fillStyle = s.color;
+            ctx.beginPath();
+            ctx.arc(s.x, s.y, s.radius * 2.1, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Inti bercahaya
+            ctx.globalAlpha = a;
+            ctx.fillStyle = s.color;
+            ctx.beginPath();
+            ctx.arc(s.x, s.y, s.radius, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        ctx.globalAlpha = 1;
+
+        // Hentikan loop otomatis saat semua partikel habis agar baterai & CPU kembali 0%
+        if (rockets.length === 0 && sparks.length === 0 && sequenceDone) {
+            fwAnimId = null;
+            return;
+        }
+
+        fwAnimId = requestAnimationFrame(renderFrame);
+    }
+
+    function ensureLoopRunning() {
+        if (!fwAnimId) {
+            lastTime = performance.now();
+            fwAnimId = requestAnimationFrame(renderFrame);
+        }
+    }
+
+    // Koreografi peluncuran kembang api (terjadwal rapi, meriah tapi hemat partikel)
+    const schedule = [
+        { delay: 0, x: 0.22, y: 0.24, type: 'double' },
+        { delay: 220, x: 0.78, y: 0.25, type: 'double' },
+        { delay: 520, x: 0.50, y: 0.19, type: 'heart' },
+        { delay: 1450, x: 0.30, y: 0.28, type: 'normal' },
+        { delay: 2150, x: 0.72, y: 0.22, type: 'heart' },
+        { delay: 3100, x: 0.18, y: 0.30, type: 'double' },
+        { delay: 3900, x: 0.82, y: 0.27, type: 'normal' },
+        { delay: 4850, x: 0.50, y: 0.20, type: 'heart' },
+        { delay: 5900, x: 0.34, y: 0.23, type: 'double' },
+        { delay: 6750, x: 0.66, y: 0.23, type: 'double' },
+        { delay: 7700, x: 0.50, y: 0.18, type: 'heart' }
+    ];
+
+    schedule.forEach((item, idx) => {
+        const timer = setTimeout(() => {
+            launchRocket(item.x, item.y, item.type);
+            if (idx === schedule.length - 1) {
+                sequenceDone = true;
+            }
+        }, item.delay);
+        fwScheduleTimers.push(timer);
+    });
+
+    // Interaktif tambahan: setelah lilin padam, tap layar meluncurkan 1 kembang api di titik tap
+    fwTapHandler = function (e) {
+        if (e.target.closest('.btn-back-candle')) return;
+        const normX = Math.max(0.12, Math.min(0.88, e.clientX / viewW));
+        const normY = Math.max(0.14, Math.min(0.48, e.clientY / viewH));
+        launchRocket(normX, normY, Math.random() < 0.4 ? 'heart' : 'double');
+    };
+    candlePage.addEventListener('pointerdown', fwTapHandler);
+
+    ensureLoopRunning();
 }
+
+// ==========================================
+// FITUR SURAT ROMANTIS DIPELUK STITCH (USAP KEPALA DULU)
+// ==========================================
+document.addEventListener('DOMContentLoaded', function () {
+    const headZone = document.getElementById('stitch-head-zone');
+    const charWrap = document.getElementById('stitch-character-wrap');
+    const charInner = document.getElementById('stitch-character-inner');
+    const petFx = document.getElementById('stitch-pet-fx');
+    const handGuide = document.getElementById('pet-hand-guide');
+    const speechBubble = document.getElementById('stitch-speech-bubble');
+    const meterFill = document.getElementById('stitch-pet-meter-fill');
+    const meterPercent = document.getElementById('stitch-meter-percent');
+    const meterLabel = document.getElementById('stitch-meter-label');
+    const heldCard = document.getElementById('stitch-held-card');
+    const envelope = document.getElementById('stitch-envelope');
+    const letterPaper = document.getElementById('stitch-letter-paper');
+    const lockNote = document.getElementById('envelope-lock-note');
+    const btnFold = document.getElementById('btn-fold-letter');
+    const btnReopen = document.getElementById('btn-reopen-letter');
+
+    if (!headZone || !charWrap || !heldCard) return;
+
+    const REQUIRED_RUB_DISTANCE = 850; // ~4-5 usapan kiri-kanan di kepala Stitch
+    let rubDistance = 0;
+    let isUnlocked = false;
+    let currentMilestone = 0;
+    let lastPoint = null;
+    let lastTouchTime = 0;
+    let particleDistanceAcc = 0;
+    let resetPoseTimer = null;
+    let warnResetTimer = null;
+
+    // Web Audio ringan untuk efek chime lembut saat surat terbuka
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    let petAudioCtx = null;
+
+    function playUnlockChime() {
+        if (!AudioCtx) return;
+        try {
+            if (!petAudioCtx) petAudioCtx = new AudioCtx();
+            if (petAudioCtx.state === 'suspended') petAudioCtx.resume().catch(() => { });
+            const notes = [587.33, 739.99, 880.0, 1174.66]; // D5, F#5, A5, D6
+            const now = petAudioCtx.currentTime;
+            notes.forEach((freq, idx) => {
+                const osc = petAudioCtx.createOscillator();
+                const gain = petAudioCtx.createGain();
+                osc.type = 'sine';
+                const t = now + idx * 0.09;
+                osc.frequency.setValueAtTime(freq, t);
+                gain.gain.setValueAtTime(0.12, t);
+                gain.gain.exponentialRampToValueAtTime(0.001, t + 0.32);
+                osc.connect(gain);
+                gain.connect(petAudioCtx.destination);
+                osc.start(t);
+                osc.stop(t + 0.35);
+            });
+        } catch (e) { }
+    }
+
+    function setBubble(text, extraClass) {
+        if (!speechBubble) return;
+        speechBubble.textContent = text;
+        speechBubble.classList.remove('bubble-pop', 'bubble-warn', 'bubble-unlocked');
+        void speechBubble.offsetWidth;
+        speechBubble.classList.add('bubble-pop');
+        if (extraClass) speechBubble.classList.add(extraClass);
+    }
+
+    function spawnHeartAt(clientX, clientY) {
+        if (!petFx) return;
+        const rect = petFx.getBoundingClientRect();
+        const x = clientX - rect.left;
+        const y = clientY - rect.top;
+
+        const icons = ['💗', '💕', '✨', '💙', '🥰'];
+        const p = document.createElement('span');
+        p.className = 'pet-heart-particle';
+        p.textContent = icons[Math.floor(Math.random() * icons.length)];
+        p.style.left = x + 'px';
+        p.style.top = y + 'px';
+        p.style.setProperty('--drift-x', ((Math.random() - 0.5) * 44).toFixed(1) + 'px');
+        petFx.appendChild(p);
+        setTimeout(() => p.remove(), 950);
+    }
+
+    function burstUnlockHearts() {
+        if (!petFx) return;
+        const rect = petFx.getBoundingClientRect();
+        const cx = rect.width / 2;
+        const cy = rect.height * 0.45;
+        for (let i = 0; i < 12; i++) {
+            setTimeout(() => {
+                const p = document.createElement('span');
+                p.className = 'pet-heart-particle';
+                const icons = ['💌', '💗', '💕', '✨', '💙'];
+                p.textContent = icons[i % icons.length];
+                p.style.left = (cx + (Math.random() - 0.5) * 130) + 'px';
+                p.style.top = (cy + (Math.random() - 0.5) * 70) + 'px';
+                p.style.setProperty('--drift-x', ((Math.random() - 0.5) * 70).toFixed(1) + 'px');
+                petFx.appendChild(p);
+                setTimeout(() => p.remove(), 1000);
+            }, i * 45);
+        }
+    }
+
+    function applyPetTilt(clientX) {
+        if (!charInner) return;
+        const rect = headZone.getBoundingClientRect();
+        const centerX = rect.left + rect.width / 2;
+        const normX = Math.max(-1, Math.min(1, (clientX - centerX) / (rect.width * 0.5)));
+        const tiltDeg = (normX * 7.5).toFixed(2) + 'deg';
+
+        charWrap.classList.remove('is-happy-idle');
+        charInner.style.setProperty('--pet-tilt', tiltDeg);
+        charInner.style.setProperty('--pet-scale-x', '1.035');
+        charInner.style.setProperty('--pet-scale-y', '0.965');
+
+        if (resetPoseTimer) clearTimeout(resetPoseTimer);
+        resetPoseTimer = setTimeout(() => {
+            charInner.style.setProperty('--pet-tilt', '0deg');
+            charInner.style.setProperty('--pet-scale-x', '1');
+            charInner.style.setProperty('--pet-scale-y', '1');
+            if (isUnlocked) {
+                charWrap.classList.add('is-happy-idle');
+            }
+        }, 220);
+    }
+
+    function openLetter() {
+        heldCard.classList.add('is-opened');
+        if (letterPaper) letterPaper.setAttribute('aria-hidden', 'false');
+    }
+
+    function unlockLetterNow() {
+        if (isUnlocked) {
+            openLetter();
+            return;
+        }
+        isUnlocked = true;
+        if (handGuide) handGuide.classList.add('hide-guide');
+        charWrap.style.setProperty('--blush-opacity', '0.9');
+        charWrap.classList.add('is-happy-idle');
+
+        if (meterFill) meterFill.style.width = '100%';
+        if (meterPercent) meterPercent.textContent = '100%';
+        if (meterLabel) meterLabel.textContent = '💗 Stitch Seneng Banget!';
+        if (lockNote) lockNote.textContent = '💝 Stitch udah kasih izin baca suratnya kapan aja';
+        if (btnReopen) btnReopen.style.display = 'inline-block';
+
+        setBubble('Yeayy Stitch udah luluh! Ini surat spesial buat kamu~ 💌✨', 'bubble-unlocked');
+        if (navigator.vibrate) navigator.vibrate([25, 40, 35]);
+        playUnlockChime();
+        burstUnlockHearts();
+
+        setTimeout(() => {
+            openLetter();
+        }, 320);
+    }
+
+    function processRubStep(clientX, clientY, bonusDist) {
+        if (handGuide && !handGuide.classList.contains('hide-guide')) {
+            handGuide.classList.add('hide-guide');
+        }
+
+        applyPetTilt(clientX);
+
+        let delta = bonusDist || 0;
+        if (lastPoint) {
+            const rawDist = Math.hypot(clientX - lastPoint.x, clientY - lastPoint.y);
+            if (rawDist >= 1.8) {
+                delta += Math.min(rawDist, 38);
+            }
+        }
+        lastPoint = { x: clientX, y: clientY };
+
+        if (delta <= 0) return;
+
+        particleDistanceAcc += delta;
+        if (particleDistanceAcc >= 52) {
+            particleDistanceAcc = 0;
+            spawnHeartAt(clientX, clientY);
+        }
+
+        if (isUnlocked) {
+            // Kalau surat sedang dilipat, mengusap kepala Stitch juga membukanya kembali
+            if (!heldCard.classList.contains('is-opened') && particleDistanceAcc === 0) {
+                openLetter();
+                setBubble('Hehe diusap lagi~ Nih suratnya aku bukain lagi yaa! 🥰💌', 'bubble-unlocked');
+            }
+            return;
+        }
+
+        rubDistance = Math.min(REQUIRED_RUB_DISTANCE, rubDistance + delta);
+        const pct = Math.min(100, Math.round((rubDistance / REQUIRED_RUB_DISTANCE) * 100));
+
+        if (meterFill) meterFill.style.width = pct + '%';
+        if (meterPercent) meterPercent.textContent = pct + '%';
+        charWrap.style.setProperty('--blush-opacity', (pct / 100 * 0.9).toFixed(2));
+
+        if (pct >= 100) {
+            unlockLetterNow();
+        } else if (pct >= 75 && currentMilestone < 3) {
+            currentMilestone = 3;
+            setBubble('Aaa senengnyaa! Dikit lagi suratnya aku kasih nih! 💗🐾');
+        } else if (pct >= 45 && currentMilestone < 2) {
+            currentMilestone = 2;
+            setBubble('Mmm nyaman bangeet, jangan berhenti yaa~ 🥰✨');
+        } else if (pct >= 15 && currentMilestone < 1) {
+            currentMilestone = 1;
+            setBubble('Hehe enak juga diusap... lanjutin dong~ ☺️💙');
+        }
+    }
+
+    // --- TOUCH EVENTS (HP / Tablet) ---
+    headZone.addEventListener('touchstart', function (e) {
+        lastTouchTime = Date.now();
+        if (e.touches.length > 0) {
+            const t = e.touches[0];
+            lastPoint = { x: t.clientX, y: t.clientY };
+            processRubStep(t.clientX, t.clientY, 18);
+            spawnHeartAt(t.clientX, t.clientY);
+        }
+    }, { passive: true });
+
+    headZone.addEventListener('touchmove', function (e) {
+        lastTouchTime = Date.now();
+        if (e.touches.length > 0) {
+            e.preventDefault(); // cegah halaman ikut tergeser saat mengusap kepala Stitch
+            const t = e.touches[0];
+            processRubStep(t.clientX, t.clientY, 0);
+        }
+    }, { passive: false });
+
+    headZone.addEventListener('touchend', function () {
+        lastTouchTime = Date.now();
+        lastPoint = null;
+    });
+
+    headZone.addEventListener('touchcancel', function () {
+        lastPoint = null;
+    });
+
+    // --- MOUSE EVENTS (Laptop / Desktop) ---
+    headZone.addEventListener('mousedown', function (e) {
+        if (Date.now() - lastTouchTime < 600) return;
+        lastPoint = { x: e.clientX, y: e.clientY };
+        processRubStep(e.clientX, e.clientY, 22);
+        spawnHeartAt(e.clientX, e.clientY);
+    });
+
+    headZone.addEventListener('mousemove', function (e) {
+        if (Date.now() - lastTouchTime < 600) return;
+        processRubStep(e.clientX, e.clientY, 0);
+    });
+
+    headZone.addEventListener('mouseleave', function () {
+        lastPoint = null;
+    });
+
+    // Keyboard support (Enter / Space)
+    headZone.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            const rect = headZone.getBoundingClientRect();
+            const cx = rect.left + rect.width / 2;
+            const cy = rect.top + rect.height / 2;
+            processRubStep(cx, cy, 220);
+            spawnHeartAt(cx, cy);
+        }
+    });
+
+    // Klik amplop sebelum dibuka -> Stitch menolak lucu & minta diusap dulu
+    if (envelope) {
+        envelope.addEventListener('click', function (e) {
+            if (e.target.closest('#btn-reopen-letter')) return;
+            if (!isUnlocked) {
+                charWrap.classList.remove('protective-shake');
+                void charWrap.offsetWidth;
+                charWrap.classList.add('protective-shake');
+                if (handGuide) handGuide.classList.remove('hide-guide');
+
+                setBubble('Eitss belum boleh dibuka! Usap-usap kepala Stitch dulu yaa~ 😤💙', 'bubble-warn');
+                if (navigator.vibrate) navigator.vibrate(35);
+
+                if (warnResetTimer) clearTimeout(warnResetTimer);
+                warnResetTimer = setTimeout(() => {
+                    if (!isUnlocked) {
+                        setBubble('Usap-usap kepala Stitch dulu yaa biar suratnya dikasih~ 🤚💙');
+                    }
+                }, 2600);
+            } else {
+                openLetter();
+            }
+        });
+    }
+
+    // Tombol lipat kembali ke amplop & buka lagi
+    if (btnFold) {
+        btnFold.addEventListener('click', function () {
+            heldCard.classList.remove('is-opened');
+            if (letterPaper) letterPaper.setAttribute('aria-hidden', 'true');
+            setBubble('Suratnya aku simpenin dulu yaa, klik amplop atau usap aku kalau mau baca lagi~ 💙💌', 'bubble-unlocked');
+        });
+    }
+
+    if (btnReopen) {
+        btnReopen.addEventListener('click', function (e) {
+            e.stopPropagation();
+            openLetter();
+            setBubble('Ini surat spesialnya buat kamu~ 💌✨', 'bubble-unlocked');
+        });
+    }
+});

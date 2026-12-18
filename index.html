@@ -13,17 +13,17 @@
 
 <body>
     <audio id="bg-music" loop>
-        <source src="audio/Ronan Keating - This I Promise You.mp3" type="audio/mpeg">
+        <source src="audio/Birds Call Your Name - Nicole Rossi _ Lirik Terjemahan Indonesia.mp3" type="audio/mpeg">
     </audio>
 
     <div id="music-popup" class="music-popup">
         <p class="now-playing-top">Now Playing</p>
-        <img src="img/2.jpeg" alt="Album Cover" class="album-cover">
+        <img src="img/3.jpeg" alt="Album Cover" class="album-cover">
         <div class="music-info">
             <div class="song-title-wrapper">
-                <p class="song-title">This I Promise You</p>
+                <p class="song-title">Birds Call Your Name</p>
             </div>
-            <p class="artist-name">Ronan Keating</p>
+            <p class="artist-name">Nicole Rossi</p>
         </div>
         <button id="play-pause-btn" class="play-pause-btn" onclick="toggleMusic()">
             <!-- SVG Pause Icon -->
@@ -55,18 +55,18 @@
         <div class="game-glass-panel">
             <div class="game-title-wrapper">
                 <span class="game-title-icon">💐</span>
-                <h2 class="aesthetic-font game-title-text">Kaer Buquê! 💐</h2>
+                <h2 class="aesthetic-font game-title-text">Tangkap Buket! 💐</h2>
                 <span class="game-title-icon">💐</span>
             </div>
             <p class="game-subtitle">
-                Ajuda Stitch atu kaer <strong>pelumenus buquê flores 5.</strong>! 🌸<br>
-                <span class="game-subtitle-warn">⚠️ Kuidadu! Keta kaer bomba 💣 ka halo buquê fila fali ba 0!</span>
+                Bantu Stitch menangkap <strong>minimal 5 buket bunga</strong>! 🌸<br>
+                <span class="game-subtitle-warn">⚠️ Hati-hati! Jangan tangkap bom 💣 atau buket kembali jadi 0!</span>
             </p>
 
             <!-- Score & Progress Container -->
             <div class="game-score-card">
                 <div class="game-score-label">
-                    <span class="score-text">Buquê Halibur:</span>
+                    <span class="score-text">Buket Terkumpul:</span>
                     <span class="game-score-number"><span id="bouquet-count">0</span> / 5</span>
                 </div>
                 <div class="bouquet-slots" id="bouquet-slots">
@@ -82,7 +82,7 @@
             </div>
 
             <!-- Dynamic Alert Toast -->
-            <div id="game-toast" class="game-toast">Mai, kaer Stitch atu kaer buquê sira! ✨</div>
+            <div id="game-toast" class="game-toast">Ayo, gerakkan Stitch untuk menangkap buket! ✨</div>
 
             <!-- Game Arena for Falling Objects and Stitch -->
             <div id="game-area" class="falling-game-area">
@@ -108,8 +108,8 @@
                 <div id="game-win-overlay" class="game-win-overlay" style="display: none;">
                     <div class="win-content">
                         <img src="img/BouquetBunga.png" alt="Stitch Menang" class="win-stitch-img">
-                        <h3 class="win-title aesthetic-font">Yeeey, Konsege! 🎉</h3>
-                        <p class="win-desc">Buquê 5 resin halibur ona ba ita! 💕</p>
+                        <h3 class="win-title aesthetic-font">Yeeey, Berhasil! 🎉</h3>
+                        <p class="win-desc">5 buket bunga sudah terkumpul untukmu! 💕</p>
                     </div>
                 </div>
             </div>
@@ -119,7 +119,7 @@
                 <div class="game-touch-controls">
                     <button type="button" class="game-ctrl-btn" id="btn-move-left" aria-label="Geser Kiri">◀
                         Kiri</button>
-                    <span class="game-hint-text">✨ Desliza ekran / uza botão ✨</span>
+                    <span class="game-hint-text">✨ Geser layar / gunakan tombol ✨</span>
                     <button type="button" class="game-ctrl-btn" id="btn-move-right" aria-label="Geser Kanan">Kanan
                         ▶</button>
                 </div>
@@ -131,8 +131,8 @@
     <div id="pin-screen" style="display: flex;" class="active">
         <div class="pin-container glass-panel">
             <h2>Enter PIN</h2>
-            <p style="margin-bottom: 2px;">Password Dia ho Fulan ita nia aniversariu.</p>
-            <p style="margin-top: 0; font-size: 0.5rem;"> (Ita boot haluha Mak hare!!)</p>
+            <p style="margin-bottom: 2px;">passwordnya tanggal + bulan lahir kamu yaa.</p>
+            <p style="margin-top: 0; font-size: 0.5rem;"> (gamungkin lupa dong)</p>
             <input type="password" id="pin-input" maxlength="4" placeholder="****" inputmode="numeric" pattern="[0-9]*">
         </div>
     </div>
@@ -150,7 +150,7 @@
     <div id="landing-page" style="display: none;">
         <div class="bouquet-container" onclick="bukaKado()">
             <img src="img/BouquetBunga.png" alt="BouquetBunga" class="bouquet-img">
-            <p class="click-text">Stitch Atu fo Bouqet ba doben<br>(Hanehan Liman Ba Stitch) </p>
+            <p class="click-text">Stitch mau kasih buket buat sayang<br>(Sentuh pada Stitch) </p>
         </div>
     </div>
 
@@ -160,81 +160,146 @@
             <h1 class="aesthetic-font fade-in-text">Happy Birthday,<br>My Favorite Person</h1>
             <p class="aesthetic-font fade-in-text"
                 style="font-size: 1.3rem; color: #c71585; margin-top: 10px; margin-bottom: 10px; letter-spacing: 2px;">-
-                Diza Fatima -</p>
+                zesti resqiyeni putri -</p>
             <img src="img/foto-pacar.png" alt="Foto Pacar" class="birthday-photo fade-in-text">
-            <p class="typing-text">Iha doben nia loron espesial ida ne'e, hau hakarak Dehan Deit, espera doben sempre
-                hanoin katak doben ne folin boot no merese atu hetan buat diak barak. Hanoin ba hanoin hamnasa mesmesak
-                hanoin kona fali ba momento Iha Secundario ne'eba ita Primeira vez konese malu doben sei moe moe hela,
-                maibe ita halao to ita toman malu ho diak. </p>
+            <p class="typing-text">Hari ini adalah hari yang paling spesial karena di hari ini, semesta membawa kamu ke
+                dunia.</p>
 
             <p class="typing-text">
-                No Iha doben nia loron espesial ida ne, hau atu dehan nafatin sai doben nia an rasik, Ne'ebe dalam ruma
-                Hirus, gosta han lahotu, halo buat random, maibe nafatin sai Diza ne'ebe mak hau konese ne'e. Espera
-                Tinan foun ida ne'e buat hotu lao ho diak iha doben nia loron-loron. </p>
-
-            <p class="typing-text">
-                And Parabens hakat tan ba paço foun. Sai nafatin doben nia versaun nebe hau konese. Love you Doben
-            </p>
+                Selamat bertambah usia. Terima kasih karena sudah lahir dan tumbuh menjadi pribadi
+                sebaik, sehangat, dan sekuat dirimu sekarang.</p>
 
             <div class="pulsating-heart">❤️</div>
 
-            <p class="scroll-hint">✨Scroll neneik ba okos yaa doben✨</p>
+            <p class="scroll-hint">✨Scroll pelan-pelan ke bawah yaa sayang✨</p>
         </section>
 
         <section class="slide glass-panel show-on-scroll">
             <h2 class="baby-pink-text" style="font-style: italic;">A little prayer for you.</h2>
-            <p class="fade-in-text">Maun jesus haraik bensaun ba Diza Fátima Sarmento Pereira ne'ebé ohin loron diza
-                hakat ona ba Paso ida tan. Haraik bensaun esperitu matenek esperitu domin, no haraik bensaun mos ba nia
-                saúde atu nia halo nia atividade loron-loron nian ho diak.</p>
+            <p class="fade-in-text">Semoga di usiamu yang baru ini, kamu selalu dikelilingi oleh kebahagiaan, kesehatan,
+                dan cinta yang tulus. Semoga setiap doa yang diam-diam kamu panjatkan menemukan jalannya untuk menjadi
+                kenyataan, setiap usaha yang kamu perjuangkan membuahkan hasil terbaik, dan setiap langkah yang kamu
+                ambil selalu membawa kamu semakin dekat dengan mimpi-mimpimu.
+            </p>
 
-            <p class="fade-in-text">"Hein katak iha tinan foun ne'e, ó sempre hale'u hosi buat di'ak sira, ema sira
-                ne'ebé laran-moos, no iha razaun barak atu haksolok. Hein katak buat hotu ne'ebé ó koko daudaun ne'e
-                neineik-neineik hetan rezultadu ne'ebé ó hein, no buat sira ne'ebé durante ne'e ó husu iha orasaun bele
-                sai realidade. Saida de'it mak ó buka daudaun, hein katak dalan sempre fasil. No hein katak, iha buat
-                di'ak barak nia laran ne'ebé sei mai aban-bainrua, iha mós momentu barak ne'ebé ita bele goza no konta
-                ba malu hamutuk.</p>
-
-            <p class="fade-in-text">Ha'u mós hein katak, ba oin doben sempre hale'u husi ema di'ak sira ne'ebé bele halo
-                doben nia loron-loron sente kmaan liu. Hein katak wainhira doben kole, sempre iha buat ki'ik ne'ebé bele
-                fó fali doben nia laran-manas, Sai nafatin oan ne'ebé rona Pãe mãe. Sai mos Bin no alin diak no rona ba
-                maun alin sira iha uma laran. Sai nafatin hau nia doben ne'ebé diak.</p>
+            <p class="fade-in-text">Aku juga berharap, apa pun yang akan kamu hadapi ke depannya, kamu tidak pernah
+                merasa sendirian. Semoga aku selalu diberi kesempatan untuk menemani setiap prosesmu—merayakan setiap
+                kebahagiaan, menguatkanmu di saat lelah, dan tetap berjalan di sisimu, bukan hanya di hari-hari yang
+                mudah, tetapi juga di hari-hari yang penuh tantangan. Karena melihatmu bahagia akan selalu menjadi salah
+                satu hal yang paling berarti bagiku.</p>
         </section>
 
-        <section class="slide photo-panel show-on-scroll">
+        <section class="slide photo-panel show-on-scroll" id="favorites-section">
             <h2 class="aesthetic-font" style="line-height: 0.8; color: #ff69b4; top: 15px;">
                 <span class="liquid-glass-bg title-little-things">The little things</span>
                 <span class="liquid-glass-bg title-i-know">i know about you</span>
             </h2>
 
-            <div class="solar-system">
-                <div class="orbit-track">
+            <!-- Tab Kategori Interaktif (5 Kartu) -->
+            <div class="fav-interactive-tabs" id="fav-tabs" role="tablist" aria-label="Kategori Favorit">
+                <button type="button" class="fav-tab-pill active" data-index="0">🍝 Food</button>
+                <button type="button" class="fav-tab-pill" data-index="1">🧋 Drink</button>
+                <button type="button" class="fav-tab-pill" data-index="2">💖 Person</button>
+                <button type="button" class="fav-tab-pill" data-index="3">▶️ Fav YT</button>
+                <button type="button" class="fav-tab-pill" data-index="4">🎧 Fav Song</button>
+            </div>
 
-                    <div class="planet-card item1" data-caption="Bakso">
-                        <img src="img/favorite-food.jpg" alt="Food">
-                        <p class="planet-caption">Your favorite food</p>
-                    </div>
+            <!-- Dek 5 Kartu Interaktif (Tidak memutar otomatis: Geser / Klik Kartu Samping / Tap Tengah untuk Buka) -->
+            <div class="fav-deck-stage" id="fav-deck-stage">
+                <div class="fav-deck-track" id="fav-deck-track">
 
-                    <div class="planet-card item2" data-caption="Es Teler">
-                        <img src="img/favorite-drink.jpg" alt="Drink">
-                        <p class="planet-caption">Your favorite drink</p>
-                    </div>
-
-                    <div class="planet-card item3" data-caption="Helder Abel Freitas">
-                        <img src="img/favorite-person.jpg" alt="Person">
-                        <p class="planet-caption">Your favorite person</p>
-                    </div>
-
-                    <div class="planet-card item4 planet-music" data-caption="MAI HAU MAK HAMAUS - Gantajo Music"
-                        data-embed="https://www.youtube.com/embed/1y37q1IJeqw?si=7NkbEZ9j365WAgqn">
-                        <div class="music-thumb">
-                            <img src="https://img.youtube.com/vi/1y37q1IJeqw/hqdefault.jpg" alt="Favorite Music">
-                            <span class="music-play-btn" aria-hidden="true">▶</span>
+                    <!-- Kartu 1: Your favorite food -->
+                    <div class="planet-card fav-card" data-index="0" data-caption="Spagetti">
+                        <div class="fav-card-glare" aria-hidden="true"></div>
+                        <div class="fav-card-media">
+                            <img src="img/favorite-food.jpg" alt="Your favorite food" draggable="false">
+                            <span class="fav-card-badge">🍝 #1</span>
                         </div>
-                        <p class="planet-caption">Your favorite music 🎵</p>
+                        <div class="fav-card-footer">
+                            <p class="planet-caption">Your favorite food</p>
+                            <span class="fav-tap-chip">✨ Tap untuk lihat</span>
+                        </div>
+                    </div>
+
+                    <!-- Kartu 2: Your favorite drink -->
+                    <div class="planet-card fav-card" data-index="1" data-caption="Es Coklat">
+                        <div class="fav-card-glare" aria-hidden="true"></div>
+                        <div class="fav-card-media">
+                            <img src="img/favorite-drink.jpg" alt="Your favorite drink" draggable="false">
+                            <span class="fav-card-badge">🧋 #2</span>
+                        </div>
+                        <div class="fav-card-footer">
+                            <p class="planet-caption">Your favorite drink</p>
+                            <span class="fav-tap-chip">✨ Tap untuk lihat</span>
+                        </div>
+                    </div>
+
+                    <!-- Kartu 3: Your favorite person -->
+                    <div class="planet-card fav-card" data-index="2" data-caption="Ramdan Firmansyah">
+                        <div class="fav-card-glare" aria-hidden="true"></div>
+                        <div class="fav-card-media">
+                            <img src="img/favorite-person.jpg" alt="Your favorite person" draggable="false">
+                            <span class="fav-card-badge">💖 #3</span>
+                        </div>
+                        <div class="fav-card-footer">
+                            <p class="planet-caption">Your favorite person</p>
+                            <span class="fav-tap-chip">✨ Tap untuk lihat</span>
+                        </div>
+                    </div>
+
+                    <!-- Kartu 4: Your favorite yt (Embed YouTube) -->
+                    <div class="planet-card fav-card planet-yt" data-index="3" data-caption="Nadia Omara"
+                        data-embed="https://www.youtube.com/embed/TkcXRwqKKlM?si=uaAvSLBC2jS1Tc1m">
+                        <div class="fav-card-glare" aria-hidden="true"></div>
+                        <div class="fav-card-media media-yt">
+                            <img src="img/favorite-yt.jpg" alt="Your favorite yt" class="yt-auto-thumb"
+                                draggable="false">
+                            <span class="fav-card-badge badge-yt">▶️ YouTube</span>
+                            <span class="music-play-btn yt-play-btn" aria-hidden="true">▶</span>
+                        </div>
+                        <div class="fav-card-footer">
+                            <p class="planet-caption">Your favorite yt</p>
+                            <span class="fav-tap-chip chip-yt">▶ Tap untuk tonton</span>
+                        </div>
+                    </div>
+
+                    <!-- Kartu 5: Your favorite song (Embed Spotify) -->
+                    <div class="planet-card fav-card planet-spotify" data-index="4"
+                        data-caption="Tuan Kaya Raya - Choonay"
+                        data-embed="https://open.spotify.com/embed/track/5pmmWmZOzio33preANIOqf?utm_source=generator&si=e5082203a5824c2d">
+                        <div class="fav-card-glare" aria-hidden="true"></div>
+                        <div class="fav-card-media media-spotify">
+                            <div class="spotify-vinyl-disc" aria-hidden="true"></div>
+                            <img src="img/favorite song.jpg" alt="Your favorite song" class="spotify-auto-thumb"
+                                draggable="false">
+                            <span class="fav-card-badge badge-spotify">🎧 Spotify</span>
+                            <div class="spotify-eq-bars" aria-hidden="true">
+                                <span></span><span></span><span></span><span></span>
+                            </div>
+                            <span class="music-play-btn spotify-play-btn" aria-hidden="true">▶</span>
+                        </div>
+                        <div class="fav-card-footer">
+                            <p class="planet-caption">Your favorite song</p>
+                            <span class="fav-tap-chip chip-spotify">🎧 Tap untuk putar</span>
+                        </div>
                     </div>
 
                 </div>
             </div>
+
+            <!-- Navigasi Kartu Interaktif -->
+            <div class="fav-deck-controls">
+                <button type="button" class="fav-nav-btn" id="fav-prev-btn" aria-label="Kartu Sebelumnya">❮</button>
+                <div class="fav-dots" id="fav-dots">
+                    <button type="button" class="fav-dot active" data-index="0" aria-label="Kartu 1"></button>
+                    <button type="button" class="fav-dot" data-index="1" aria-label="Kartu 2"></button>
+                    <button type="button" class="fav-dot" data-index="2" aria-label="Kartu 3"></button>
+                    <button type="button" class="fav-dot" data-index="3" aria-label="Kartu 4"></button>
+                    <button type="button" class="fav-dot" data-index="4" aria-label="Kartu 5"></button>
+                </div>
+                <button type="button" class="fav-nav-btn" id="fav-next-btn" aria-label="Kartu Berikutnya">❯</button>
+            </div>
+            <p class="fav-deck-hint">✨ Geser kartu ke samping atau pilih tab di atas, lalu tap kartu tengah ✨</p>
         </section>
 
         <section class="slide photo-panel show-on-scroll">
@@ -271,12 +336,8 @@
                     <img src="img/6.jpeg" alt="Kenangan 6">
                     <canvas class="scratch-canvas"></canvas>
                 </div>
-                <div class="scratch-card">
-                    <img src="img/7.jpeg" alt="Kenangan 7">
-                    <canvas class="scratch-canvas"></canvas>
-                </div>
             </div>
-            <p id="gallery-hint" class="gallery-hint">✨ dudu/hamos foto ne lai doben! ✨</p>
+            <p id="gallery-hint" class="gallery-hint">✨ Gosok foto ini dulu ya sayang! ✨</p>
             <div id="gallery-slider" class="gallery-slider">
                 <div class="gallery-slider-track">
                     <div id="gallery-slider-thumb" class="gallery-slider-thumb"></div>
@@ -294,15 +355,20 @@
                     <!-- Video Card 1 -->
                     <div class="video-card-item">
                         <div class="video-frame-container">
-                            <video id="video-memories-1" class="memory-video" playsinline controls preload="metadata" muted>
-                                <source src="video/1.MOV" type="video/mp4; codecs=hevc">
-                                <source src="video/1.MOV" type="video/quicktime">
+                            <video id="video-memories-1" class="memory-video" autoplay loop muted playsinline controls
+                                preload="auto">
                                 <source src="video/1.MOV" type="video/mp4">
+                                <source src="video/1.MOV" type="video/quicktime">
                                 <source src="video/1.mp4" type="video/mp4">
                                 Browser kamu tidak mendukung pemutar video.
                             </video>
 
-                            <!-- Overlay jika dalam mode portrait di HP -->
+                            <button type="button" class="video-mute-toggle is-muted"
+                                data-video-target="video-memories-1" aria-label="Nyalakan atau matikan suara video 1">
+                                🔇 Tap suara
+                            </button>
+
+                            <!-- Overlay hanya muncul jika video berformat landscape di HP portrait -->
                             <div class="rotate-lock-overlay" id="rotate-overlay-1">
                                 <div class="rotate-phone-icon">
                                     <svg viewBox="0 0 64 64" fill="none" class="phone-svg">
@@ -316,32 +382,44 @@
                                         <polygon points="46,40 50,45 52,38" fill="#ff1493" />
                                     </svg>
                                 </div>
-                                <p class="rotate-hint-title">Hanehan Ba button Nee</p>
-                                <p class="rotate-hint-desc">(Landscape) Atu Start Video ne</p>
+                                <p class="rotate-hint-title">Tekan Tombol Ini</p>
+                                <p class="rotate-hint-desc">(Landscape) Untuk Memulai Video Ini</p>
                                 <div style="display: flex; gap: 8px; flex-wrap: wrap; justify-content: center;">
                                     <button class="btn-rotate-play" onclick="handleRotateAndPlay(1)">
-                                        <span class="btn-icon">📺</span> Hanehan Ba button Nee
+                                        <span class="btn-icon">📺</span> Tekan Tombol Ini
                                     </button>
                                     <button class="btn-rotate-play btn-play-direct" onclick="handlePlayDirect(1)">
-                                        <span class="btn-icon">▶</span> Haree iha Ne'e
+                                        <span class="btn-icon">▶</span> Tonton di Sini
                                     </button>
                                 </div>
                             </div>
+                        </div>
+
+                        <div class="video-card-caption">
+                            <p class="video-romantic-caption">
+                                <em>One of my favorite moments with you</em>, rasanya selalu pengen aku <em>replay</em>
+                                terus tiap lagi kangen 🤍
+                            </p>
                         </div>
                     </div>
 
                     <!-- Video Card 2 -->
                     <div class="video-card-item">
                         <div class="video-frame-container">
-                            <video id="video-memories-2" class="memory-video" playsinline controls preload="metadata" muted>
-                                <source src="video/2.MOV" type="video/mp4; codecs=hevc">
-                                <source src="video/2.MOV" type="video/quicktime">
+                            <video id="video-memories-2" class="memory-video" autoplay loop muted playsinline controls
+                                preload="auto">
                                 <source src="video/2.MOV" type="video/mp4">
+                                <source src="video/2.MOV" type="video/quicktime">
                                 <source src="video/2.mp4" type="video/mp4">
                                 Browser kamu tidak mendukung pemutar video.
                             </video>
 
-                            <!-- Overlay jika dalam mode portrait di HP -->
+                            <button type="button" class="video-mute-toggle is-muted"
+                                data-video-target="video-memories-2" aria-label="Nyalakan atau matikan suara video 2">
+                                🔇 Tap suara
+                            </button>
+
+                            <!-- Overlay hanya muncul jika video berformat landscape di HP portrait -->
                             <div class="rotate-lock-overlay" id="rotate-overlay-2">
                                 <div class="rotate-phone-icon">
                                     <svg viewBox="0 0 64 64" fill="none" class="phone-svg">
@@ -355,17 +433,24 @@
                                         <polygon points="46,40 50,45 52,38" fill="#ff1493" />
                                     </svg>
                                 </div>
-                                <p class="rotate-hint-title">Hanehan Ba button Nee</p>
-                                <p class="rotate-hint-desc">(Landscape) Atu Start Video ne</p>
+                                <p class="rotate-hint-title">Tekan Tombol Ini</p>
+                                <p class="rotate-hint-desc">(Landscape) Untuk Memulai Video Ini</p>
                                 <div style="display: flex; gap: 8px; flex-wrap: wrap; justify-content: center;">
                                     <button class="btn-rotate-play" onclick="handleRotateAndPlay(2)">
-                                        <span class="btn-icon">📺</span> Hanehan Ba button Nee
+                                        <span class="btn-icon">📺</span> Tekan Tombol Ini
                                     </button>
                                     <button class="btn-rotate-play btn-play-direct" onclick="handlePlayDirect(2)">
-                                        <span class="btn-icon">▶</span> Haree iha Ne'e
+                                        <span class="btn-icon">▶</span> Tonton di Sini
                                     </button>
                                 </div>
                             </div>
+                        </div>
+
+                        <div class="video-card-caption">
+                            <p class="video-romantic-caption">
+                                <em>Simple moments</em> kayak gini bareng kamu aja udah cukup banget <em>to make my
+                                    whole day happy</em> ✨
+                            </p>
                         </div>
                     </div>
                 </div>
@@ -400,25 +485,172 @@
                     </div>
                 </div>
             </div>
-            <p class="gallery-hint" style="margin-top: 15px;">✨ Klik ba foto ne atu hare detail liu ✨</p>
+            <p class="gallery-hint" style="margin-top: 15px;">✨ Klik pada foto untuk melihat lebih detail ✨</p>
+        </section>
+
+        <!-- Slide Surat Romantis (Dipeluk Stitch - Usap Kepala untuk Membuka) -->
+        <section class="slide glass-panel stitch-letter-section show-on-scroll" id="stitch-letter-section">
+            <h2 class="aesthetic-font stitch-section-title">
+                <span class="liquid-glass-bg stitch-title-pill">A Little Letter For You 💌</span>
+            </h2>
+
+            <!-- Bubble reaksi Stitch -->
+            <div class="stitch-speech-bubble" id="stitch-speech-bubble">
+                Usap-usap kepala Stitch dulu yaa biar suratnya dikasih~ 🤚💙
+            </div>
+
+            <!-- Bar mood / progress usapan kepala -->
+            <div class="stitch-pet-meter" id="stitch-pet-meter">
+                <div class="stitch-pet-meter-header">
+                    <span id="stitch-meter-label">💙 Mood Stitch</span>
+                    <span id="stitch-meter-percent">0%</span>
+                </div>
+                <div class="stitch-pet-meter-track">
+                    <div class="stitch-pet-meter-fill" id="stitch-pet-meter-fill"></div>
+                </div>
+            </div>
+
+            <!-- Area Karakter Stitch Memeluk Amplop / Surat -->
+            <div class="stitch-letter-stage" id="stitch-letter-stage">
+                <!-- Stitch (tangan menggenggam tepi atas surat) -->
+                <div class="stitch-character-wrap" id="stitch-character-wrap">
+                    <!-- Petunjuk tangan mengusap -->
+                    <div class="pet-hand-guide" id="pet-hand-guide" aria-hidden="true">🤚</div>
+
+                    <!-- Layer efek hati & sparkle saat kepala diusap -->
+                    <div class="stitch-pet-fx" id="stitch-pet-fx"></div>
+
+                    <!-- Gambar Stitch + efek pipi merona -->
+                    <div class="stitch-character-inner" id="stitch-character-inner">
+                        <img src="img/stitch-letter.png" alt="Stitch Memegang Surat" class="stitch-holder-img"
+                            draggable="false">
+                        <span class="stitch-blush left" id="stitch-blush-left"></span>
+                        <span class="stitch-blush right" id="stitch-blush-right"></span>
+                    </div>
+
+                    <!-- Zona sentuh/usap khusus kepala Stitch -->
+                    <div class="stitch-head-zone" id="stitch-head-zone" role="button" tabindex="0"
+                        aria-label="Usap kepala Stitch untuk membuka surat"></div>
+                </div>
+
+                <!-- Wadah Amplop & Isi Surat di bawah pelukan tangan Stitch -->
+                <div class="stitch-held-card" id="stitch-held-card">
+                    <!-- Tampilan Amplop Tertutup -->
+                    <div class="stitch-envelope" id="stitch-envelope">
+                        <div class="envelope-flap-svg" aria-hidden="true">
+                            <svg viewBox="0 0 400 130" preserveAspectRatio="none">
+                                <path d="M 0,0 L 200,118 L 400,0 Z" fill="rgba(255, 182, 193, 0.42)"
+                                    stroke="rgba(255, 105, 180, 0.45)" stroke-width="2" />
+                            </svg>
+                        </div>
+
+                        <div class="envelope-stamp" aria-hidden="true">
+                            <span>🌸</span>
+                            <small>LOVE</small>
+                        </div>
+
+                        <div class="envelope-wax-seal" id="envelope-wax-seal">
+                            <span class="wax-heart">💌</span>
+                        </div>
+
+                        <div class="envelope-front-text">
+                            <p class="envelope-to">Special for: <span>Diza Fatima 🤍</span></p>
+                            <p class="envelope-lock-note" id="envelope-lock-note">🔒 Dijagain Stitch (usap kepalanya
+                                dulu yaa)</p>
+                        </div>
+
+                        <button type="button" class="btn-reopen-letter" id="btn-reopen-letter" style="display: none;">
+                            💌 Buka Suratnya Lagi
+                        </button>
+                    </div>
+
+                    <!-- Tampilan Kertas Surat Terbuka -->
+                    <div class="stitch-letter-paper" id="stitch-letter-paper" aria-hidden="true">
+                        <div class="letter-paper-tape" aria-hidden="true"></div>
+                        <div class="letter-paper-header">
+                            <span class="letter-date-badge">For My Favorite Girl 🤍</span>
+                        </div>
+
+                        <div class="letter-paper-body">
+                            <p class="letter-greeting">Hai sayang,</p>
+
+                            <p>
+                                <em>Happy birthday once again ya.</em> Jujur aku nggak jago-jago banget ngerangkai
+                                kata-kata manis panjang lebar gini, <em>but today feels too special</em> kalau aku cuma
+                                ngucapin biasa tanpa bener-bener bilang betapa bersyukurnya aku punya kamu.
+                            </p>
+
+                            <p>
+                                Kadang kalau lagi sendirian, aku masih suka senyum-senyum sendiri nggak nyangka kita
+                                udah sejauh ini. <em>Looking back to where we started</em>, dari jaman masih sama-sama
+                                malu sampe sekarang udah hafal banget kebiasaan kecil satu sama lain, <em>you've slowly
+                                    become my favorite part of every single day.</em>
+                            </p>
+
+                            <p>
+                                Makasih yaa udah bertahan dan tetep di sini bareng aku. Makasih udah jadi tempat paling
+                                nyaman buat pulang pas hari-hari aku lagi capek atau berantakan. <em>I love every
+                                    version of you</em>, mau pas kamu lagi ketawa seneng, lagi random banyak cerita,
+                                sampe pas kamu lagi ngambek atau <em>in a bad mood</em> sekalipun, <em>you're still the
+                                    only person i wanna be with.</em>
+                            </p>
+
+                            <p>
+                                Di umur kamu yang baru ini, <em>i don't ask you to be perfect. Just keep being yourself,
+                                    take your time, and be really happy.</em> Kalau nanti ada hari yang rasanya berat,
+                                inget ya kamu nggak sendirian, <em>you always have me right here, cheering for you.</em>
+                            </p>
+
+                            <p>
+                                <em>Let's make more silly memories, eat lots of good food, and grow better together,
+                                    okay?</em><br>
+                                <em>I love you more than i'm good at saying, sayang. Always have, always will.</em> 🤍
+                            </p>
+
+                            <div class="letter-signoff">
+                                <span>With love,</span>
+                                <strong>Ramdan Firmansyah</strong>
+                            </div>
+                        </div>
+
+                        <button type="button" class="btn-fold-letter" id="btn-fold-letter">
+                            Simpan ke Amplop Lagi 💌
+                        </button>
+                    </div>
+                </div>
+            </div>
         </section>
 
         <section class="slide glass-panel show-on-scroll">
             <h1 class="aesthetic-font">You Are My Universe</h1>
 
-            <hr style="border: 0; border-top: 1px solid rgba(255, 105, 180, 0.3); margin-bottom: 20px;">
-            <p style="font-size: 0.9rem; opacity: 0.8; margin-bottom: 5px;">Husi Ema Neebe mak Argradese Tebes Bele
-                konese, doben.
+            <p class="typing-text" style="margin-top: 25px; margin-bottom: 15px;">
+                Setiap detik bersamamu adalah kebahagiaan yang tidak akan pernah aku tukar dengan apa pun. Terima kasih
+                sudah bertahan, bertumbuh, dan selalu bersinar bersamaku sejauh ini.
             </p>
-            <p class="sender-name aesthetic-font baby-pink-text" style="font-size: 2rem; margin-top: 5px;">Helder A.
-                Freitas</p>
+
+            <p class="typing-text" style="margin-bottom: 40px;">
+                Di hari spesialmu ini, aku hanya ingin kamu tahu bahwa kamu sangat amat berharga. Tetaplah menjadi
+                dirimu yang hangat dan luar biasa. Aku akan selalu ada di sini, mendukung dan mencintaimu dalam setiap
+                fase hidupmu. Selamat bertambah usia, satu-satunya duniaku. 🤍
+            </p>
+
+            <hr style="border: 0; border-top: 1px solid rgba(255, 105, 180, 0.3); margin-bottom: 20px;">
+            <p style="font-size: 0.9rem; opacity: 0.8; margin-bottom: 5px;">Dari seseorang yang sangat bersyukur bisa
+                mengenalmu,
+            </p>
+            <p class="sender-name aesthetic-font baby-pink-text" style="font-size: 2rem; margin-top: 5px;">Ramdan
+                Firmansyah</p>
 
             <!-- Tombol Tiup Lilin -->
-            <button id="btn-tiup-lilin" class="btn-tiup-lilin" onclick="bukaHalamanLilin()">🎂 Huu lilin!</button>
+            <button id="btn-tiup-lilin" class="btn-tiup-lilin" onclick="bukaHalamanLilin()">🎂 Tiup Lilin!</button>
         </section>
 
         <!-- HALAMAN TIUP LILIN (Full Screen Overlay) -->
         <div id="candle-page" class="candle-page">
+            <!-- Canvas Kembang Api Ringan (Mobile-Optimized 60fps) -->
+            <canvas id="fireworks-canvas" class="fireworks-canvas" aria-hidden="true"></canvas>
+
             <!-- Astronaut Background -->
             <img src="img/astronaut.png" alt="Astronaut" class="astronaut-bg">
             <img src="img/astronaut2.png" alt="Astronaut Rocket" class="astronaut-bg-2">
@@ -430,7 +662,7 @@
                 <p id="candle-message" class="candle-message"></p>
 
                 <div class="cake-container">
-                    <!-- Lilin Angka 24 -->
+                    <!-- Lilin Angka 21 -->
                     <div class="candles-row number-candles">
                         <!-- Angka 2 -->
                         <div class="candle-stick number-candle">
@@ -441,28 +673,95 @@
                                 <span class="candle-digit">2</span>
                             </div>
                         </div>
-                        <!-- Angka 4 -->
+                        <!-- Angka 1 -->
                         <div class="candle-stick number-candle">
                             <div class="candle-flame flame-2">
                                 <div class="flame-inner"></div>
                             </div>
                             <div class="candle-number-body">
-                                <span class="candle-digit">1</span>
+                                <span class="candle-digit">0</span>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Kue -->
-                    <div class="cake">
-                        <div class="cake-top"></div>
-                        <div class="cake-middle"></div>
-                        <div class="cake-bottom"></div>
-                        <div class="cake-frosting">
-                            <span></span><span></span><span></span><span></span><span></span>
-                            <span></span><span></span><span></span><span></span>
+                    <!-- Kue Ulang Tahun Mewah 2 Tingkat: Strawberry & Belgian Chocolate -->
+                    <div class="cake luxury-choco-berry-cake">
+                        <!-- Topping Mahkota Atas: Whipped Cream Rosettes + Buah Strawberry Celup Coklat + Gold Flakes -->
+                        <div class="cake-crown-toppings" aria-hidden="true">
+                            <span class="cream-rosette r1"></span>
+                            <span class="choco-berry b-left">
+                                <i class="berry-leaf"></i>
+                                <i class="berry-choco-dip"></i>
+                            </span>
+                            <span class="cream-rosette r2"></span>
+                            <span class="gold-flake gf-1">✦</span>
+                            <span class="cream-rosette r3"></span>
+                            <span class="choco-berry b-right">
+                                <i class="berry-leaf"></i>
+                                <i class="berry-choco-dip"></i>
+                            </span>
+                            <span class="cream-rosette r4"></span>
                         </div>
-                        <div class="cake-decoration">
-                            <span>🌸</span><span>✨</span><span>🌸</span><span>✨</span><span>🌸</span>
+
+                        <!-- Tingkat Atas (Upper Tier: Strawberry Velvet Mousse + Dark Chocolate Ganache Drip) -->
+                        <div class="cake-tier tier-upper">
+                            <div class="ganache-top-cap"></div>
+                            <div class="ganache-drips drips-upper">
+                                <span></span><span></span><span></span><span></span>
+                                <span></span><span></span><span></span>
+                            </div>
+                            <div class="tier-upper-ribbon"></div>
+                            <div class="tier-berry-slices" aria-hidden="true">
+                                <span class="berry-slice"></span>
+                                <span class="gold-pearl"></span>
+                                <span class="berry-slice"></span>
+                                <span class="gold-pearl"></span>
+                                <span class="berry-slice"></span>
+                            </div>
+                            <div class="tier-seam-pearls" aria-hidden="true">
+                                <span></span><span></span><span></span><span></span><span></span>
+                                <span></span><span></span><span></span><span></span><span></span>
+                            </div>
+                        </div>
+
+                        <!-- Tingkat Bawah (Lower Grand Tier: Rich Belgian Chocolate Truffle + Ganache + Gold Plaque) -->
+                        <div class="cake-tier tier-lower">
+                            <div class="ganache-top-cap lower-cap"></div>
+                            <div class="ganache-drips drips-lower">
+                                <span></span><span></span><span></span><span></span><span></span>
+                                <span></span><span></span><span></span><span></span>
+                            </div>
+
+                            <!-- Sabuk krim strawberry & plakat emas mewah -->
+                            <div class="tier-lower-cream-band"></div>
+                            <div class="cake-gold-plaque">
+                                <span>Happy Birthday</span>
+                            </div>
+
+                            <!-- Hiasan buah strawberry utuh di tepi tingkat bawah -->
+                            <div class="lower-side-berries" aria-hidden="true">
+                                <span class="choco-berry mini-berry">
+                                    <i class="berry-leaf"></i>
+                                    <i class="berry-choco-dip"></i>
+                                </span>
+                                <span class="choco-berry mini-berry">
+                                    <i class="berry-leaf"></i>
+                                    <i class="berry-choco-dip"></i>
+                                </span>
+                            </div>
+
+                            <!-- Piping krim strawberry mutiara di dasar kue -->
+                            <div class="base-cream-piping" aria-hidden="true">
+                                <span></span><span></span><span></span><span></span><span></span><span></span>
+                                <span></span><span></span><span></span><span></span><span></span><span></span>
+                            </div>
+                        </div>
+
+                        <!-- Tatakan Kue Porselen & Emas (Luxury Pedestal Cake Stand) -->
+                        <div class="cake-pedestal-stand" aria-hidden="true">
+                            <div class="pedestal-plate"></div>
+                            <div class="pedestal-neck"></div>
+                            <div class="pedestal-foot"></div>
                         </div>
                     </div>
                 </div>
@@ -472,16 +771,17 @@
                     <div id="hold-progress-fill" class="hold-progress-fill"></div>
                 </div>
 
-                <button id="btn-mulai-tiup" class="btn-mulai-tiup" onclick="mulaiTiupLilin()">Hahu Huu lilin.</button>
+                <button id="btn-mulai-tiup" class="btn-mulai-tiup" onclick="mulaiTiupLilin()">Mulai Tiup Lilin</button>
                 <p id="tap-hint" class="tap-hint"></p>
             </div>
         </div>
 
         <div id="image-modal" onclick="tutupModal()">
+            <button type="button" class="modal-close-pill" onclick="tutupModal()" aria-label="Tutup">✕ Tutup</button>
             <img id="modal-img" src="" alt="Foto Diperbesar">
 
-            <!-- [BARU] Tempat untuk memunculkan pemutar musik Spotify/YouTube -->
-            <iframe id="modal-iframe" src="" frameborder="0"
+            <!-- Tempat pemutar embed YouTube / Spotify -->
+            <iframe id="modal-iframe" src="" frameborder="0" referrerpolicy="strict-origin-when-cross-origin"
                 allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
                 loading="lazy"></iframe>
 
