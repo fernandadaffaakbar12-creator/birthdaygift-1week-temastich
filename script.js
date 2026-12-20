@@ -536,7 +536,7 @@
         const pinPopupClose = document.getElementById('pin-popup-close');
 
         // DEFAULT PIN (18 Oktober = 1810)
-        const SECRET_PIN = "2012";
+        const SECRET_PIN = "2112";
 
         let pinAttempt = 0;
         let popupTimeout = null;
@@ -1180,7 +1180,23 @@ document.addEventListener("DOMContentLoaded", function () {
         el.innerHTML = '';
     });
 
-    initVideoMemories();
+    // Pastikan icon play/pause di pop-up musik selalu sinkron dengan status bg-music
+    const bgMusic = document.getElementById('bg-music');
+    if (bgMusic && !bgMusic.dataset.listenersAttached) {
+        bgMusic.dataset.listenersAttached = 'true';
+        bgMusic.addEventListener('play', () => {
+            const iconPlay = document.getElementById('icon-play');
+            const iconPause = document.getElementById('icon-pause');
+            if (iconPlay) iconPlay.style.display = 'none';
+            if (iconPause) iconPause.style.display = 'block';
+        });
+        bgMusic.addEventListener('pause', () => {
+            const iconPlay = document.getElementById('icon-play');
+            const iconPause = document.getElementById('icon-pause');
+            if (iconPlay) iconPlay.style.display = 'block';
+            if (iconPause) iconPause.style.display = 'none';
+        });
+    }
 });
 
 // Fungsi Menutup Layar & Mematikan Lagu
@@ -1208,292 +1224,6 @@ function tutupModal() {
             modalImg.style.maxHeight = "";
         }
     }
-}
-
-// ==========================================
-// 1.B PENGATURAN VIDEO CORE MEMORIES & SINKRONISASI SUARA
-// ==========================================
-function initVideoMemories() {
-    const videos = document.querySelectorAll('.memory-video');
-    const muteButtons = document.querySelectorAll('.video-mute-toggle');
-    const bgMusic = document.getElementById('bg-music');
-
-    function updateMuteButtonUI(video) {
-        const btn = document.querySelector(`.video-mute-toggle[data-video-target="${video.id}"]`);
-        if (!btn) return;
-        const isMutedNow = video.muted || video.volume === 0;
-        if (isMutedNow) {
-            btn.textContent = '🔇 Tap suara';
-            btn.classList.add('is-muted');
-            btn.classList.remove('is-unmuted');
-        } else {
-            btn.textContent = '🔊 Suara On';
-            btn.classList.remove('is-muted');
-            btn.classList.add('is-unmuted');
-        }
-    }
-
-    // Sinkronisasi otomatis audio:
-    // Jika ada video yang di-unmute dan sedang berputar, hentikan sementara backsound website.
-    // Jika semua video di-mute / dijeda, lanjutkan kembali backsound website secara otomatis.
-    function syncBgMusicWithVideoAudio() {
-        if (!bgMusic) return;
-
-        let isAnyVideoProducingSound = false;
-        videos.forEach(v => {
-            if (!v.paused && !v.muted && v.volume > 0) {
-                isAnyVideoProducingSound = true;
-            }
-        });
-
-        if (isAnyVideoProducingSound) {
-            if (!bgMusic.paused) {
-                bgMusic.pause();
-                bgMusic.dataset.pausedByVideo = 'true';
-            }
-        } else {
-            if (bgMusic.dataset.pausedByVideo === 'true') {
-                delete bgMusic.dataset.pausedByVideo;
-                bgMusic.play().catch(() => { });
-            }
-        }
-    }
-
-    // Pastikan icon play/pause di pop-up musik selalu sinkron dengan status bg-music
-    if (bgMusic && !bgMusic.dataset.listenersAttached) {
-        bgMusic.dataset.listenersAttached = 'true';
-        bgMusic.addEventListener('play', () => {
-            const iconPlay = document.getElementById('icon-play');
-            const iconPause = document.getElementById('icon-pause');
-            if (iconPlay) iconPlay.style.display = 'none';
-            if (iconPause) iconPause.style.display = 'block';
-        });
-        bgMusic.addEventListener('pause', () => {
-            const iconPlay = document.getElementById('icon-play');
-            const iconPause = document.getElementById('icon-pause');
-            if (iconPlay) iconPlay.style.display = 'block';
-            if (iconPause) iconPause.style.display = 'none';
-        });
-    }
-
-    function updateVideoRatio(video) {
-        if (video.videoWidth && video.videoHeight) {
-            const container = video.closest('.video-frame-container');
-            if (container) {
-                container.style.aspectRatio = `${video.videoWidth} / ${video.videoHeight}`;
-            }
-        }
-    }
-
-    videos.forEach(video => {
-        // Default suara di-mute agar autoplay berjalan lancar di semua browser
-        video.defaultMuted = true;
-        video.muted = true;
-        video.loop = true;
-        updateMuteButtonUI(video);
-
-        // Sesuaikan rasio kontainer secara dinamis dengan rasio asli file video
-        video.addEventListener('loadedmetadata', function () {
-            updateVideoRatio(this);
-            checkOrientation();
-        });
-
-        video.addEventListener('canplay', function () {
-            updateVideoRatio(this);
-        });
-
-        if (video.readyState >= 1) {
-            updateVideoRatio(video);
-        }
-
-        // Saat video mulai diputar
-        video.addEventListener('play', function () {
-            delete video.dataset.userPaused;
-            // Jika video ini sedang tidak di-mute, mute video lain agar suara tidak bertumpuk
-            if (!video.muted && video.volume > 0) {
-                videos.forEach(otherVideo => {
-                    if (otherVideo !== video && !otherVideo.muted) {
-                        otherVideo.muted = true;
-                        updateMuteButtonUI(otherVideo);
-                    }
-                });
-            }
-            syncBgMusicWithVideoAudio();
-        });
-
-        // Saat user unmute / mute / ubah volume (baik dari kontrol bawaan maupun tombol)
-        video.addEventListener('volumechange', function () {
-            updateMuteButtonUI(video);
-
-            // Jika video baru saja di-unmute: mute video lainnya & pastikan video ini berjalan
-            if (!video.muted && video.volume > 0) {
-                videos.forEach(otherVideo => {
-                    if (otherVideo !== video && !otherVideo.muted) {
-                        otherVideo.muted = true;
-                        updateMuteButtonUI(otherVideo);
-                    }
-                });
-                if (video.paused) {
-                    video.play().catch(() => { });
-                }
-            }
-
-            syncBgMusicWithVideoAudio();
-        });
-
-        // Saat video dijeda (pause)
-        video.addEventListener('pause', function () {
-            syncBgMusicWithVideoAudio();
-        });
-
-        // Saat video selesai diputar (jika loop dimatikan)
-        video.addEventListener('ended', function () {
-            syncBgMusicWithVideoAudio();
-        });
-    });
-
-    // Tombol cepat Tap Suara (Mute / Unmute) di pojok kanan atas video
-    muteButtons.forEach(btn => {
-        btn.addEventListener('click', function (e) {
-            e.stopPropagation();
-            const targetId = btn.getAttribute('data-video-target');
-            const video = document.getElementById(targetId);
-            if (!video) return;
-
-            const willUnmute = video.muted || video.volume === 0;
-            if (willUnmute) {
-                // Mute video lain terlebih dahulu
-                videos.forEach(otherVideo => {
-                    if (otherVideo !== video) {
-                        otherVideo.muted = true;
-                        updateMuteButtonUI(otherVideo);
-                    }
-                });
-                video.muted = false;
-                if (video.volume === 0) video.volume = 1;
-                if (video.paused) {
-                    video.play().catch(() => { });
-                }
-            } else {
-                video.muted = true;
-            }
-
-            updateMuteButtonUI(video);
-            syncBgMusicWithVideoAudio();
-        });
-    });
-
-    // Autoplay otomatis saat bagian video terlihat di layar
-    if ('IntersectionObserver' in window) {
-        const videoObserver = new IntersectionObserver((entries) => {
-            entries.forEach(entry => {
-                const vid = entry.target;
-                if (entry.isIntersecting) {
-                    if (vid.paused && vid.dataset.userPaused !== 'true') {
-                        vid.play().catch(() => { });
-                    }
-                } else {
-                    // Jika video di-scroll keluar layar saat sedang bersuara, mute kembali agar backsound website menyala lagi
-                    if (!vid.muted) {
-                        vid.muted = true;
-                        updateMuteButtonUI(vid);
-                        syncBgMusicWithVideoAudio();
-                    }
-                }
-            });
-        }, { threshold: 0.25 });
-
-        videos.forEach(v => videoObserver.observe(v));
-    }
-
-    // Fungsi global untuk memulai autoplay semua video saat halaman utama dibuka
-    window.startAutoplayMemoryVideos = function () {
-        videos.forEach(v => {
-            v.defaultMuted = true;
-            if (v.paused) {
-                v.play().catch(() => { });
-            }
-        });
-    };
-
-    // Pengecekan orientasi layar (hanya tampilkan overlay jika video benar-benar landscape)
-    function checkOrientation() {
-        const isLandscape = window.matchMedia("(orientation: landscape)").matches || (window.innerWidth > window.innerHeight);
-        const isMobile = window.innerWidth <= 768 || ('ontouchstart' in window && window.innerWidth <= 900);
-
-        const overlays = document.querySelectorAll('.rotate-lock-overlay');
-        overlays.forEach(overlay => {
-            const card = overlay.closest('.video-card-item');
-            const video = card ? card.querySelector('.memory-video') : null;
-            const isVideoLandscape = video && video.videoWidth && video.videoHeight && (video.videoWidth > video.videoHeight);
-
-            // Hanya tampilkan saran putar layar jika videonya landscape dan belum di-dismiss
-            if (!isVideoLandscape || overlay.dataset.dismissed === 'true') {
-                overlay.style.display = 'none';
-                return;
-            }
-
-            if (isMobile && !isLandscape) {
-                overlay.style.display = 'flex';
-            } else {
-                overlay.style.display = 'none';
-            }
-        });
-    }
-
-    window.addEventListener('resize', checkOrientation);
-    window.addEventListener('orientationchange', function () {
-        setTimeout(checkOrientation, 250);
-    });
-    checkOrientation();
-}
-
-// Handler tombol putar layar penuh (fullscreen)
-function handleRotateAndPlay(videoId) {
-    const video = document.getElementById('video-memories-' + videoId);
-    if (!video) return;
-
-    const overlay = document.getElementById('rotate-overlay-' + videoId);
-    if (overlay) {
-        overlay.style.display = 'none';
-        overlay.dataset.dismissed = 'true';
-    }
-
-    // Otomatis mute saat memutar video
-    video.muted = true;
-
-    // Masuk fullscreen dan coba kunci orientasi horizontal
-    if (video.requestFullscreen) {
-        video.requestFullscreen().catch(() => { });
-    } else if (video.webkitRequestFullscreen) {
-        video.webkitRequestFullscreen();
-    } else if (video.webkitEnterFullscreen) {
-        // Safari iOS
-        video.webkitEnterFullscreen();
-    }
-
-    if (screen.orientation && screen.orientation.lock) {
-        screen.orientation.lock('landscape').catch(() => { });
-    }
-
-    video.play().catch(() => { });
-}
-
-// Handler tombol tonton langsung tanpa putar layar
-function handlePlayDirect(videoId) {
-    const video = document.getElementById('video-memories-' + videoId);
-    if (!video) return;
-
-    const overlay = document.getElementById('rotate-overlay-' + videoId);
-    if (overlay) {
-        overlay.style.display = 'none';
-        overlay.dataset.dismissed = 'true';
-    }
-
-    // Otomatis mute saat memutar video
-    video.muted = true;
-
-    video.play().catch(() => { });
 }
 
 // ==========================================
@@ -1530,10 +1260,6 @@ function bukaKado() {
 
         if (landingPage) landingPage.style.display = 'none';
         if (mainContent) mainContent.classList.remove('hidden');
-
-        if (typeof window.startAutoplayMemoryVideos === 'function') {
-            window.startAutoplayMemoryVideos();
-        }
 
         jalankanAnimasiScroll();
     }, 450);
@@ -1635,16 +1361,10 @@ function toggleMusic() {
     if (!bgMusic) return;
 
     if (bgMusic.paused) {
-        delete bgMusic.dataset.pausedByVideo;
-        // Jika user menyalakan backsound manual, mute video yang sedang bersuara agar tidak tabrakan
-        document.querySelectorAll('.memory-video').forEach(v => {
-            if (!v.muted) v.muted = true;
-        });
         bgMusic.play().catch(console.error);
         iconPlay.style.display = 'none';
         iconPause.style.display = 'block';
     } else {
-        delete bgMusic.dataset.pausedByVideo;
         bgMusic.pause();
         iconPlay.style.display = 'block';
         iconPause.style.display = 'none';
